@@ -10,7 +10,7 @@
 /* Jembatan: di Apps Script memakai google.script.run bawaan. Di GitHub Pages, panggilan dialihkan ke Apps Script lewat fetch. */
 (function(){
  if(window.google&&google.script&&google.script.run) return;
- const API_URL='https://script.google.com/macros/s/AKfycbyaHUNGdU5wA_cU0u6E3coHNImrvAggrgJy7grurYo/dev;
+  const API_URL='https://script.google.com/macros/s/AKfycbwT2MIl7tTadwz5C_SjuzucJJN5OfTPSkAWTMYgG6HSO_LHkNvqalpPds9Xb8tH0v2o/exec';
  function call(fn,args,ok,fail){
   if(API_URL.indexOf('PASTE_')===0){ (fail||console.error)(new Error('Link Apps Script belum diisi di index.html.')); return; }
   const url=API_URL+'?fn='+encodeURIComponent(fn)+'&args='+encodeURIComponent(JSON.stringify(args||[]));
