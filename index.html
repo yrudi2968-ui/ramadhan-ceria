@@ -1,6 +1,33 @@
 <!DOCTYPE html><html lang="id"><head><base target="_top"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<meta name="theme-color" content="#312e81">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ramadhan Ceria">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>
+/* Jembatan: di Apps Script memakai google.script.run bawaan. Di GitHub Pages, panggilan dialihkan ke Apps Script lewat fetch. */
+(function(){
+ if(window.google&&google.script&&google.script.run) return;
+ const API_URL='https://script.google.com/macros/s/AKfycbyaHUNGdU5wA_cU0u6E3coHNImrvAggrgJy7grurYo/dev;
+ function call(fn,args,ok,fail){
+  if(API_URL.indexOf('PASTE_')===0){ (fail||console.error)(new Error('Link Apps Script belum diisi di index.html.')); return; }
+  const url=API_URL+'?fn='+encodeURIComponent(fn)+'&args='+encodeURIComponent(JSON.stringify(args||[]));
+  fetch(url).then(r=>r.json()).then(d=>{if(d.error)throw new Error(d.error);ok&&ok(d.result)})
+   .catch(e=>{fail?fail(e):console.error(e)});
+ }
+ function runner(ok,fail){
+  return new Proxy({},{get(_,name){
+   if(name==='withSuccessHandler') return f=>runner(f,fail);
+   if(name==='withFailureHandler') return f=>runner(ok,f);
+   return (...args)=>call(name,args,ok,fail);
+  }});
+ }
+ window.google=window.google||{};
+ window.google.script={run:runner(null,null)};
+})();
+</script>
 <style>
 :root{--bg:#0b0d13;--side:#10131b;--card:#161b26;--line:#242b3a;--txt:#e6e9f2;--mut:#8b93a7;--vio:#8b7cf6;--mint:#34d399;--pink:#f472b6;--amb:#fbbf24}
 *{box-sizing:border-box;margin:0}
