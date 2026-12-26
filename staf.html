@@ -30,15 +30,66 @@ button.ghost{background:transparent;border:1px solid var(--line)}
 .pilih{display:flex;gap:8px;flex-wrap:wrap}.pilih button{flex:1;min-width:90px;background:rgba(10,12,25,.45);border:1px solid var(--line)}
 .pilih button[aria-pressed=true]{background:linear-gradient(145deg,#8b7cf6,#6366f1);border-color:transparent}
 hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+
+/* ===== Login staf: lampu berdiri putih ===== */
+.scene{min-height:100vh;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:32px 20px}
+.glowbg{position:absolute;inset:0;background:radial-gradient(circle at 22% 48%,rgba(var(--glow),.22),transparent 55%);opacity:0;transition:opacity .9s;pointer-events:none}
+.scene[data-lamp=on] .glowbg{opacity:1}
+.stage{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:56px;flex-wrap:wrap;width:100%;max-width:900px}
+.lampbox{display:grid;justify-items:center;gap:12px}
+.lamp{width:220px;height:auto;overflow:visible}
+.cone{fill:rgba(var(--glow),.2);opacity:0;transition:opacity .9s}
+.bulb{fill:#fff;opacity:.35;transition:opacity .6s,fill .6s}
+.scene[data-lamp=on] .cone{opacity:1}
+.scene[data-lamp=on] .bulb{opacity:1;fill:rgb(var(--glow))}
+.sw.pull{animation:pull .45s ease}
+@keyframes pull{0%,100%{transform:translateY(0)}45%{transform:translateY(12px)}}
+.lhint{font-size:12px;color:#ffffffb0;text-align:center}
+.tones{display:flex;gap:10px}
+.tone{width:28px;height:28px;border-radius:50%;border:2px solid #ffffff55;padding:0;cursor:pointer}
+.tone[aria-pressed=true]{outline:2px solid #fff;outline-offset:3px}
+.lcard{width:min(380px,92vw);background:rgba(18,22,40,.5);border:1px solid rgba(255,255,255,.18);border-radius:22px;padding:28px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 24px 60px #0008;transition:filter .7s;text-align:center}
+.scene[data-lamp=off] .lcard{filter:brightness(.6) saturate(.7)}
+.brand-tag{font-size:11px;letter-spacing:.18em;color:rgb(var(--glow));font-weight:600}
+.ltitle{font-size:26px;font-weight:600;margin-top:6px}
+.lsub{font-size:12px;color:var(--mut);margin-top:4px}
+@media(max-width:640px){.stage{gap:28px}.lamp{width:160px}}
 #pesan{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:12px 18px;border-radius:14px;box-shadow:0 12px 30px #0008;max-width:90vw;z-index:9}
 @media(max-width:640px){.grid2{grid-template-columns:1fr}}
 </style></head><body>
 <div class="wrap">
- <div class="card" id="vLogin">
-  <h1>Portal Staf</h1>
-  <p class="sub">SDIT Cahaya Qolbu · masuk dengan akun Google sekolah Anda.</p>
-  <div id="btnGoogle" style="margin-top:16px"></div>
-  <p class="sub" id="lmsg" style="margin-top:12px"></p>
+ <div id="vLogin" class="scene" data-lamp="off" style="--glow:255,255,255">
+  <div class="glowbg"></div>
+  <div class="stage">
+   <div class="lampbox">
+    <svg class="lamp" viewBox="0 0 200 480" role="img" aria-label="Lampu berdiri putih">
+     <ellipse cx="100" cy="462" rx="54" ry="10" fill="#2a2f3d"/>
+     <rect x="95" y="150" width="10" height="312" rx="4" fill="#4a5266"/>
+     <path d="M62 150 L138 150 L122 92 L78 92 Z" fill="#f8fafc"/>
+     <ellipse cx="100" cy="150" rx="36" ry="8" class="bulb"/>
+     <path d="M62 156 L138 156 L236 462 L-36 462 Z" class="cone"/>
+     <g id="sw" class="sw" role="button" tabindex="0" aria-label="Tarik tali untuk menyalakan lampu" style="cursor:pointer">
+      <rect x="84" y="150" width="32" height="70" fill="transparent"/>
+      <line x1="112" y1="152" x2="112" y2="196" stroke="#cbd5e1" stroke-width="2"/>
+      <circle cx="112" cy="202" r="7" fill="#e5e7eb"/>
+     </g>
+    </svg>
+    <p class="lhint" id="lhint">Tarik tali untuk menyalakan lampu</p>
+    <div class="tones" role="group" aria-label="Warna cahaya">
+     <button class="tone" style="background:#ffffff" data-c="255,255,255" aria-label="Putih netral" onclick="warnaLampu(this)"></button>
+     <button class="tone" style="background:#ffecc8" data-c="255,236,200" aria-label="Putih hangat" onclick="warnaLampu(this)"></button>
+     <button class="tone" style="background:#dbeafe" data-c="219,234,254" aria-label="Putih kebiruan" onclick="warnaLampu(this)"></button>
+    </div>
+   </div>
+
+   <div class="lcard">
+    <div class="brand-tag">SDIT CAHAYA QOLBU</div>
+    <h1 class="ltitle">Portal Staf</h1>
+    <p class="lsub">Masuk dengan akun Google sekolah Anda.</p>
+    <div id="btnGoogle" style="margin-top:14px;display:flex;justify-content:center"></div>
+    <p class="lsub" id="lmsg" style="margin-top:12px;min-height:18px"></p>
+   </div>
+  </div>
  </div>
 
  <div id="vApp" hidden style="display:grid;gap:16px">
@@ -215,6 +266,29 @@ function keluar(){
  if(window.google&&google.accounts) google.accounts.id.disableAutoSelect();
  $('vApp').hidden=true;$('vLogin').hidden=false;$('lmsg').textContent='';$('vAbsensi').hidden=true;
 }
+
+
+/* ===== Lampu login staf ===== */
+function lampu(on){
+ const v=$('vLogin');v.dataset.lamp=on?'on':'off';
+ $('lhint').textContent=on?'Lampu menyala':'Tarik tali untuk menyalakan lampu';
+ try{localStorage.setItem('staf_lampu',on?'1':'0')}catch(e){}
+}
+function warnaLampu(b){
+ $('vLogin').style.setProperty('--glow',b.dataset.c);
+ [...document.querySelectorAll('.tone')].forEach(x=>x.setAttribute('aria-pressed',x===b));
+ try{localStorage.setItem('staf_warna',b.dataset.c)}catch(e){}
+}
+(function(){
+ const sw=$('sw');
+ const tarik=()=>{const on=$('vLogin').dataset.lamp!=='on';sw.classList.remove('pull');void sw.getBoundingClientRect();sw.classList.add('pull');setTimeout(()=>lampu(on),200)};
+ sw.addEventListener('click',tarik);
+ sw.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tarik()}});
+ let w=null,l=null;
+ try{w=localStorage.getItem('staf_warna');l=localStorage.getItem('staf_lampu')}catch(e){}
+ if(w){const b=[...document.querySelectorAll('.tone')].find(x=>x.dataset.c===w);if(b)warnaLampu(b)}
+ lampu(l==='1');
+})();
 
 window.addEventListener('load',()=>{
  const cek=setInterval(()=>{
