@@ -3,6 +3,7 @@
 <meta name="theme-color" content="#065f46">
 <link rel="manifest" href="manifest.json">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <style>
 :root{--bg:#06140f;--card:rgba(255,255,255,.1);--line:rgba(255,255,255,.2);--txt:#f2f7f4;--mut:#b9cfc4;--em:#10b981;--gold:#f5c542;--sky:#38bdf8}
 *{box-sizing:border-box;margin:0}
@@ -65,17 +66,31 @@ button.g{cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:
      <div><span class="lbl">Mapel</span><input id="sMapel" placeholder="Contoh: Matematika"></div>
      <div><span class="lbl">Bobot</span><input id="sBobot" type="number" min="1" value="1"></div>
     </div>
+    <div><span class="lbl">Jenis soal</span><select id="sJenis" onchange="ubahJenis()"><option>Pilihan Ganda</option><option>Uraian</option></select></div>
     <div><span class="lbl">Pertanyaan</span><textarea id="sTanya" placeholder="Tulis soal di sini"></textarea></div>
-    <div class="grid2">
+    <div class="grid2" id="sPil">
      <div><span class="lbl">A</span><input id="sA"></div><div><span class="lbl">B</span><input id="sB"></div>
      <div><span class="lbl">C</span><input id="sC"></div><div><span class="lbl">D</span><input id="sD"></div>
     </div>
     <div class="grid2">
-     <div><span class="lbl">Kunci jawaban</span><select id="sKunci"><option>A</option><option>B</option><option>C</option><option>D</option></select></div>
+     <div><span class="lbl" id="lKunci">Kunci jawaban</span><select id="sKunci"><option>A</option><option>B</option><option>C</option><option>D</option></select></div>
+     <div id="sRubrikWrap" hidden><span class="lbl">Rubrik penilaian (poin jawaban yang benar)</span><textarea id="sRubrik" placeholder="Contoh: (1) menyebut ..., (2) menyebut ..."></textarea></div>
      <div style="align-self:end"><button class="p" style="width:100%" onclick="simpanSoal(this)">Simpan soal</button></div>
     </div>
    </div>
    <div style="overflow-x:auto;margin-top:14px"><table class="tbl" id="tSoal"></table></div>
+  </div>
+
+  <div class="card">
+   <h2>Impor soal dari Word</h2>
+   <p class="sub">Pakai template <a href="template-soal-cbt.docx" style="color:var(--sky)">template-soal-cbt.docx</a>. Soal akan dipratinjau sebelum disimpan.</p>
+   <div class="grid2" style="margin-top:10px">
+    <div><span class="lbl">Mapel</span><input id="wMapel" placeholder="Contoh: Matematika"></div>
+    <div><span class="lbl">File Word (.docx)</span><input id="wFile" type="file" accept=".docx"></div>
+   </div>
+   <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="g" onclick="bacaWord(this)">Baca file</button><button class="p" id="wSimpan" hidden onclick="simpanImpor(this)">Simpan soal yang benar</button></div>
+   <p class="sub" id="wRingkas" style="margin-top:8px"></p>
+   <div style="overflow-x:auto;margin-top:10px"><table class="tbl" id="wTabel"></table></div>
   </div>
 
   <div class="card">
@@ -179,10 +194,16 @@ function muatSoal(){
  }).catch(e=>pesan(e.message));
 }
 function hitungPilih(){const n=[...document.querySelectorAll('#tSoal input[type=checkbox]:checked')].length;$('uInfo').textContent=n+' soal dipilih'}
+function ubahJenis(){
+ const u=$('sJenis').value==='Uraian';
+ $('sPil').hidden=u;$('sKunci').parentElement.hidden=u;$('sRubrikWrap').hidden=!u;
+}
 function simpanSoal(b){
- const d={mapel:$('sMapel').value.trim(),pertanyaan:$('sTanya').value.trim(),A:$('sA').value,B:$('sB').value,C:$('sC').value,D:$('sD').value,kunci:$('sKunci').value,bobot:$('sBobot').value};
+ const u=$('sJenis').value==='Uraian';
+ const d={jenis:$('sJenis').value,mapel:$('sMapel').value.trim(),pertanyaan:$('sTanya').value.trim(),A:$('sA').value,B:$('sB').value,C:$('sC').value,D:$('sD').value,
+  kunci:u?$('sRubrik').value.trim():$('sKunci').value,bobot:$('sBobot').value};
  b.disabled=true;
- panggil('cbtTambahSoal',[TOKEN,d]).then(()=>{pesan('Soal tersimpan');['sTanya','sA','sB','sC','sD'].forEach(i=>$(i).value='');muatSoal()})
+ panggil('cbtTambahSoal',[TOKEN,d]).then(()=>{pesan('Soal tersimpan');['sTanya','sA','sB','sC','sD','sRubrik'].forEach(i=>$(i).value='');muatSoal()})
   .catch(e=>pesan(e.message)).finally(()=>b.disabled=false);
 }
 function buatUjian(b){
@@ -203,9 +224,74 @@ function muatUjian(){
 function lihatHasil(id,judul){
  panggil('cbtHasilUjian',[TOKEN,id]).then(list=>{
   $('vHasil').hidden=false;$('hTitle').textContent='Hasil: '+judul;
-  $('tHasil').replaceChildren(tr(['NIS','Nama','Kelas','Nilai','Selesai'],'th'),...list.map(h=>tr([h.nis,h.nama,h.kelas,h.nilai===''?'Belum selesai':h.nilai,h.selesai],'td')));
+  $('tHasil').replaceChildren(tr(['NIS','Nama','Kelas','Nilai','Selesai','Catatan'],'th'),...list.map(h=>{
+   const cat=document.createElement('div');
+   if(h.perluPeriksa){const b=document.createElement('span');b.className='badge gold';b.textContent='Perlu diperiksa guru';cat.append(b)}
+   (h.uraian||[]).forEach(u=>{const p=document.createElement('div');p.className='sub';p.textContent='Uraian: skor '+(u.skor==null?'-':u.skor)+' (yakin '+u.yakin+'%). '+u.alasan;cat.append(p)});
+   return tr([h.nis,h.nama,h.kelas,h.nilai===''?'Belum selesai':h.nilai,h.selesai,cat],'td')}));
   $('vHasil').scrollIntoView({behavior:'smooth'});
  }).catch(e=>pesan(e.message));
+}
+
+/* ===== IMPOR SOAL DARI WORD ===== */
+let HASIL_IMPOR=[];
+function parseSoal(teks){
+ const out=[];let cur=null;
+ const push=()=>{if(cur)out.push(cur);cur=null};
+ for(const raw of teks.split(/\r?\n/)){
+  const l=raw.trim(); if(!l) continue;
+  let m;
+  if((m=/^(\d+)[.)]\s+(.*)$/.exec(l))){push();cur={no:+m[1],pertanyaan:m[2],pilihan:{},kunci:'',rubrik:'',jenis:''};continue}
+  if(!cur) continue;
+  if((m=/^([A-D])[.)]\s+(.*)$/i.exec(l))){cur.pilihan[m[1].toUpperCase()]=m[2];continue}
+  if((m=/^kunci\s*:\s*(.*)$/i.exec(l))){cur.kunci=m[1].trim().toUpperCase();continue}
+  if((m=/^rubrik\s*:\s*(.*)$/i.exec(l))){cur.rubrik=m[1].trim();continue}
+  if((m=/^jenis\s*:\s*(.*)$/i.exec(l))){cur.jenis=m[1].trim();continue}
+  cur.pertanyaan+=' '+l;
+ }
+ push();
+ return out.map(validasiSoal);
+}
+function validasiSoal(s){
+ const adaPil=Object.keys(s.pilihan).length>0;
+ s.jenis=(/uraian|essay/i.test(s.jenis)||(!adaPil&&s.rubrik))?'Uraian':'Pilihan Ganda';
+ s.err=[];
+ if(!s.pertanyaan.trim()) s.err.push('pertanyaan kosong');
+ if(s.jenis==='Pilihan Ganda'){
+  ['A','B','C','D'].forEach(k=>{if(!s.pilihan[k]) s.err.push('pilihan '+k+' kosong')});
+  if(['A','B','C','D'].indexOf(s.kunci)<0) s.err.push('kunci harus A, B, C, atau D');
+ }else{
+  s.kunci=s.rubrik; if(!s.kunci) s.err.push('rubrik kosong');
+ }
+ return s;
+}
+function bacaWord(b){
+ const f=$('wFile').files[0];
+ if(!f){pesan('Pilih file Word (.docx) dulu.');return}
+ if(!$('wMapel').value.trim()){pesan('Isi mapel dulu.');return}
+ if(!window.mammoth){pesan('Pustaka pembaca Word belum termuat. Periksa koneksi internet.');return}
+ b.disabled=true;
+ f.arrayBuffer().then(buf=>mammoth.extractRawText({arrayBuffer:buf})).then(r=>{
+  HASIL_IMPOR=parseSoal(r.value);tampilPratinjau();
+ }).catch(e=>pesan('Gagal membaca file: '+e.message)).finally(()=>b.disabled=false);
+}
+function tampilPratinjau(){
+ const ok=HASIL_IMPOR.filter(s=>!s.err.length).length;
+ $('wRingkas').textContent=HASIL_IMPOR.length+' soal terbaca, '+ok+' siap disimpan, '+(HASIL_IMPOR.length-ok)+' perlu diperbaiki di Word.';
+ $('wSimpan').hidden=!ok;
+ $('wTabel').replaceChildren(tr(['No','Jenis','Pertanyaan','Status'],'th'),...HASIL_IMPOR.map(s=>{
+  const st=document.createElement('span');
+  st.className=s.err.length?'badge gold':'badge';st.textContent=s.err.length?s.err.join(', '):'Siap';
+  return tr([s.no,s.jenis,s.pertanyaan.slice(0,90)+(s.pertanyaan.length>90?'…':''),st],'td')}));
+}
+function simpanImpor(b){
+ const siap=HASIL_IMPOR.filter(s=>!s.err.length);
+ if(!siap.length){pesan('Tidak ada soal yang siap disimpan.');return}
+ b.disabled=true;
+ const daftar=siap.map(s=>({no:s.no,pertanyaan:s.pertanyaan,A:s.pilihan.A||'',B:s.pilihan.B||'',C:s.pilihan.C||'',D:s.pilihan.D||'',kunci:s.kunci,jenis:s.jenis,bobot:1}));
+ panggil('cbtImportSoal',[TOKEN,$('wMapel').value.trim(),daftar]).then(r=>{
+  pesan(r.tersimpan+' soal tersimpan');HASIL_IMPOR=[];$('wTabel').replaceChildren();$('wRingkas').textContent='';$('wSimpan').hidden=true;muatSoal();
+ }).catch(e=>pesan(e.message)).finally(()=>b.disabled=false);
 }
 
 /* ===== SISWA ===== */
