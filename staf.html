@@ -55,6 +55,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 .ltitle{font-size:26px;font-weight:600;margin-top:6px}
 .lsub{font-size:12px;color:var(--mut);margin-top:4px}
 @media(max-width:640px){.stage{gap:28px}.lamp{width:160px}}
+.sbox{background:rgba(10,12,25,.35);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
 #pesan{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:12px 18px;border-radius:14px;box-shadow:0 12px 30px #0008;max-width:90vw;z-index:9}
 @media(max-width:640px){.grid2{grid-template-columns:1fr}}
 </style></head><body>
@@ -123,6 +124,41 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
     <p class="sub" id="bHasil"></p>
    </div>
   </div>
+  <div class="card" id="vSarpras" hidden>
+   <h2>🛠️ Sarpras</h2>
+   <div class="pilih" style="margin-bottom:12px">
+    <button id="spTabInv" aria-pressed="true" onclick="spTab('inv')">Inventaris</button>
+    <button id="spTabRus" aria-pressed="false" onclick="spTab('rus')">Kerusakan</button>
+   </div>
+   <div id="spInv">
+    <div class="sbox">
+     <div class="grid2">
+      <div><span class="lbl">Nama barang</span><input id="iNama" placeholder="Contoh: Kursi siswa"></div>
+      <div><span class="lbl">Kategori</span><input id="iKat" placeholder="Contoh: Mebel"></div>
+     </div>
+     <div class="grid3" style="margin-top:10px">
+      <div><span class="lbl">Jumlah</span><input id="iJml" type="number" min="0" value="1"></div>
+      <div><span class="lbl">Kondisi</span><select id="iKond"><option>Baik</option><option>Rusak Ringan</option><option>Rusak Berat</option></select></div>
+      <div><span class="lbl">Lokasi</span><input id="iLok" placeholder="Contoh: Kelas 4A"></div>
+     </div>
+     <div style="margin-top:10px"><button onclick="tambahBarang(this)">Tambah barang</button></div>
+    </div>
+    <div style="overflow-x:auto;margin-top:12px"><table class="tbl" id="spTabelInv"></table></div>
+   </div>
+   <div id="spRus" hidden>
+    <div class="sbox">
+     <div class="grid2">
+      <div><span class="lbl">Barang (opsional)</span><select id="kBarang"><option value="">Pilih barang</option></select></div>
+      <div><span class="lbl">Nama barang lain</span><input id="kNama" placeholder="Isi jika tidak ada di daftar"></div>
+     </div>
+     <div style="margin-top:10px"><span class="lbl">Deskripsi kerusakan</span><textarea id="kDesk" placeholder="Apa yang rusak dan di mana"></textarea></div>
+     <div style="margin-top:10px"><button onclick="laporRusak(this)">Lapor kerusakan</button></div>
+    </div>
+    <div style="overflow-x:auto;margin-top:12px"><table class="tbl" id="spTabelRus"></table></div>
+   </div>
+   <p class="sub" id="spMsg" style="margin-top:8px"></p>
+  </div>
+
   <div class="card" id="vAbsensi" hidden>
    <h2>🗓️ Absensi</h2>
    <div class="grid2">
@@ -198,7 +234,8 @@ function bangunMenu(izin){
   a.href=link&&link!=='#'?link:'#';
   if(k==='broadcast') a.onclick=e=>{e.preventDefault();$('vBroadcast').scrollIntoView({behavior:'smooth'})};
   if(k==='absensi') a.onclick=e=>{e.preventDefault();if(boleh)bukaAbsensi();else pesan('Peran Anda tidak memiliki akses ke Absensi.')};
-  if((link==='#'||!link)&&k!=='absensi') a.onclick=e=>{e.preventDefault();pesan('Modul '+nama+' akan dibuat pada tahap berikutnya.')};
+  if(k==='sarpras') a.onclick=e=>{e.preventDefault();if(boleh)bukaSarpras();else pesan('Peran Anda tidak memiliki akses ke Sarpras.')};
+  if((link==='#'||!link)&&k!=='absensi'&&k!=='sarpras') a.onclick=e=>{e.preventDefault();pesan('Modul '+nama+' akan dibuat pada tahap berikutnya.')};
   a.append(...[Object.assign(document.createElement('span'),{className:'ic',textContent:ic}),
    Object.assign(document.createElement('b'),{textContent:nama}),
    Object.assign(document.createElement('small'),{textContent:ket})]);
@@ -262,10 +299,60 @@ function catatSaya(status,b){
   .catch(e=>{$('gMsg').textContent=e.message;pesan(e.message)});
 }
 
+
+/* ===== SARPRAS ===== */
+const tr2=(cells,tag)=>{const r=document.createElement('tr');cells.forEach(c=>{const e=document.createElement(tag);if(c instanceof Node)e.append(c);else e.textContent=c==null?'':c;r.append(e)});return r};
+function bukaSarpras(){
+ $('vSarpras').hidden=false;
+ muatInventaris();muatKerusakan();
+ $('vSarpras').scrollIntoView({behavior:'smooth'});
+}
+function spTab(t){
+ const inv=t==='inv';
+ $('spInv').hidden=!inv;$('spRus').hidden=inv;
+ $('spTabInv').setAttribute('aria-pressed',inv);$('spTabRus').setAttribute('aria-pressed',!inv);
+}
+function muatInventaris(){
+ panggil('sarpasDaftarInventaris',[TOKEN]).then(list=>{
+  $('spTabelInv').replaceChildren(tr2(['Nama barang','Kategori','Jumlah','Kondisi','Lokasi'],'th'),...list.map(b=>tr2([b.nama,b.kategori,b.jumlah,b.kondisi,b.lokasi],'td')));
+  $('kBarang').replaceChildren(new Option('Pilih barang',''),...list.map(b=>new Option(b.nama+' ('+b.lokasi+')',b.id)));
+ }).catch(e=>pesan(e.message));
+}
+function tambahBarang(b){
+ const d={nama:$('iNama').value.trim(),kategori:$('iKat').value.trim(),jumlah:$('iJml').value,kondisi:$('iKond').value,lokasi:$('iLok').value.trim()};
+ if(!d.nama){pesan('Nama barang wajib diisi.');return}
+ b.disabled=true;
+ panggil('sarpasTambahBarang',[TOKEN,d]).then(()=>{pesan('Barang tersimpan');['iNama','iKat','iLok'].forEach(i=>$(i).value='');muatInventaris()})
+  .catch(e=>pesan(e.message)).finally(()=>b.disabled=false);
+}
+function muatKerusakan(){
+ panggil('sarpasDaftarKerusakan',[TOKEN]).then(list=>{
+  $('spTabelRus').replaceChildren(tr2(['Tanggal','Barang','Deskripsi','Status',''],'th'),...list.map(k=>{
+   const st=document.createElement('select');
+   ['Dilaporkan','Diperbaiki','Selesai'].forEach(s=>st.append(new Option(s,s,false,s===k.status)));
+   const sv=document.createElement('button');sv.textContent='Simpan';sv.className='ghost';
+   sv.onclick=()=>ubahStatus(k.id,st.value,sv);
+   return tr2([k.tanggal,k.namaBarang,k.deskripsi,st,sv],'td')}));
+ }).catch(e=>pesan(e.message));
+}
+function laporRusak(b){
+ const d={idBarang:$('kBarang').value,namaBarang:$('kNama').value.trim(),deskripsi:$('kDesk').value.trim()};
+ if(!d.deskripsi){pesan('Deskripsi kerusakan wajib diisi.');return}
+ if(!d.idBarang&&!d.namaBarang){pesan('Pilih barang atau isi nama barangnya.');return}
+ b.disabled=true;
+ panggil('sarpasLaporKerusakan',[TOKEN,d]).then(()=>{pesan('Laporan kerusakan tersimpan');$('kDesk').value='';$('kNama').value='';muatKerusakan()})
+  .catch(e=>pesan(e.message)).finally(()=>b.disabled=false);
+}
+function ubahStatus(id,status,b){
+ b.disabled=true;
+ panggil('sarpasUbahStatus',[TOKEN,id,status,'']).then(()=>{pesan('Status diperbarui');muatKerusakan()})
+  .catch(e=>pesan(e.message)).finally(()=>b.disabled=false);
+}
+
 function keluar(){
  TOKEN=null;PROFIL=null;
  if(window.google&&google.accounts) google.accounts.id.disableAutoSelect();
- $('vApp').hidden=true;$('vLogin').hidden=false;$('lmsg').textContent='';$('vAbsensi').hidden=true;
+ $('vApp').hidden=true;$('vLogin').hidden=false;$('lmsg').textContent='';$('vAbsensi').hidden=true;$('vSarpras').hidden=true;
 }
 
 
