@@ -25,6 +25,11 @@ button:disabled{opacity:.5;cursor:wait}
 button.ghost{background:transparent;border:1px solid var(--line)}
 .grid2{display:grid;gap:10px;grid-template-columns:1fr 1fr}
 .lbl{font-size:12px;color:var(--mut);display:block;margin-bottom:4px}
+.tbl{width:100%;border-collapse:collapse}.tbl th,.tbl td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}
+.tbl th{color:var(--mut);font-weight:500;font-size:12px}.tbl select,.tbl input{padding:8px 10px}
+.pilih{display:flex;gap:8px;flex-wrap:wrap}.pilih button{flex:1;min-width:90px;background:rgba(10,12,25,.45);border:1px solid var(--line)}
+.pilih button[aria-pressed=true]{background:linear-gradient(145deg,#8b7cf6,#6366f1);border-color:transparent}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 #pesan{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:12px 18px;border-radius:14px;box-shadow:0 12px 30px #0008;max-width:90vw;z-index:9}
 @media(max-width:640px){.grid2{grid-template-columns:1fr}}
 </style></head><body>
@@ -66,6 +71,22 @@ button.ghost{background:transparent;border:1px solid var(--line)}
     <p class="sub" id="bHasil"></p>
    </div>
   </div>
+  <div class="card" id="vAbsensi" hidden>
+   <h2>🗓️ Absensi</h2>
+   <div class="grid2">
+    <div><span class="lbl">Tanggal</span><input type="date" id="aTgl"></div>
+    <div><span class="lbl">Kelas</span><select id="aKelas"><option value="">Memuat kelas…</option></select></div>
+   </div>
+   <div style="margin-top:12px"><button class="ghost" onclick="muatSiswa(this)">Tampilkan siswa</button></div>
+   <div style="overflow-x:auto;margin-top:12px"><table class="tbl" id="aTabel"></table></div>
+   <button id="aSimpan" onclick="simpanSiswa(this)" hidden style="margin-top:12px;width:100%">Simpan absensi kelas</button>
+   <p class="sub" id="aMsg" style="margin-top:8px"></p>
+   <hr>
+   <h2>🧑‍🏫 Kehadiran saya hari ini</h2>
+   <div class="pilih" id="gBtns"></div>
+   <p class="sub" id="gMsg" style="margin-top:8px"></p>
+  </div>
+
  </div>
 </div>
 <div id="pesan" role="status" hidden></div>
@@ -75,7 +96,9 @@ button.ghost{background:transparent;border:1px solid var(--line)}
 const API_URL='https://script.google.com/macros/s/AKfycbwT2MIl7tTadwz5C_SjuzucJJN5OfTPSkAWTMYgG6HSO_LHkNvqalpPds9Xb8tH0v2o/exec';
 const CLIENT_ID='96098662415-tjpuu03jqlufvofcge627brbqgij8ce1.apps.googleusercontent.com';
 const $=id=>document.getElementById(id);
-let TOKEN=null,PROFIL=null;
+let TOKEN=null,PROFIL=null,BARIS=[];
+const STATUS=['Hadir','Izin','Sakit','Alpa'];
+const hariIni=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
 
 const MODUL=[
  ['ramadhan','🌙','Ramadhan Ceria','Aplikasi ibadah siswa dan guru','index.html'],
@@ -110,6 +133,7 @@ function setelahLogin(resp){
   $('peran').textContent=p.peran;
   bangunMenu(p.modul);
   if(p.modul.indexOf('*')>=0||p.modul.indexOf('broadcast')>=0) $('vBroadcast').hidden=false;
+  $('aTgl').value=hariIni();
  }).catch(e=>{$('lmsg').textContent=e.message;TOKEN=null});
 }
 
@@ -121,7 +145,8 @@ function bangunMenu(izin){
   a.className='mod'+(boleh?'':' off');
   a.href=link&&link!=='#'?link:'#';
   if(k==='broadcast') a.onclick=e=>{e.preventDefault();$('vBroadcast').scrollIntoView({behavior:'smooth'})};
-  if(link==='#'||!link) a.onclick=e=>{e.preventDefault();pesan('Modul '+nama+' akan dibuat pada tahap berikutnya.')};
+  if(k==='absensi') a.onclick=e=>{e.preventDefault();if(boleh)bukaAbsensi();else pesan('Peran Anda tidak memiliki akses ke Absensi.')};
+  if((link==='#'||!link)&&k!=='absensi') a.onclick=e=>{e.preventDefault();pesan('Modul '+nama+' akan dibuat pada tahap berikutnya.')};
   a.append(...[Object.assign(document.createElement('span'),{className:'ic',textContent:ic}),
    Object.assign(document.createElement('b'),{textContent:nama}),
    Object.assign(document.createElement('small'),{textContent:ket})]);
@@ -143,10 +168,52 @@ function kirim(b){
  }).catch(e=>{$('bHasil').textContent=e.message;pesan(e.message)}).finally(()=>b.disabled=false);
 }
 
+
+/* ===== ABSENSI ===== */
+function bukaAbsensi(){
+ $('vAbsensi').hidden=false;
+ if(!$('aKelas').dataset.siap){
+  panggil('daftarKelas',[]).then(k=>{$('aKelas').replaceChildren(new Option('Pilih kelas',''),...k.map(x=>new Option(x,x)));$('aKelas').dataset.siap='1'})
+   .catch(e=>pesan(e.message));
+ }
+ $('gBtns').replaceChildren(...STATUS.map(s=>{const b=document.createElement('button');b.textContent=s;b.setAttribute('aria-pressed','false');
+  b.onclick=()=>catatSaya(s,b);return b}));
+ $('vAbsensi').scrollIntoView({behavior:'smooth'});
+}
+function muatSiswa(b){
+ const k=$('aKelas').value,t=$('aTgl').value;
+ if(!k||!t){pesan('Pilih kelas dan tanggal dulu.');return}
+ b.disabled=true;$('aMsg').textContent='Memuat…';
+ panggil('absensiListSiswa',[TOKEN,k,t]).then(list=>{
+  BARIS=list.map(s=>{const sel=document.createElement('select');
+   STATUS.forEach(x=>sel.append(new Option(x,x,false,x===s.status)));
+   const ket=document.createElement('input');ket.value=s.ket||'';ket.placeholder='Keterangan';
+   return {nis:s.nis,nama:s.nama,sel:sel,ket:ket}});
+  const tr=(cells,tag)=>{const r=document.createElement('tr');cells.forEach(c=>{const e=document.createElement(tag);
+   if(c instanceof Node) e.append(c);else e.textContent=c;r.append(e)});return r};
+  $('aTabel').replaceChildren(tr(['NIS','Nama','Status','Keterangan'],'th'),
+   ...BARIS.map(x=>tr([x.nis,x.nama,x.sel,x.ket],'td')));
+  $('aSimpan').hidden=!BARIS.length;
+  $('aMsg').textContent=BARIS.length?(list.length+' siswa. Status awal Hadir, ubah bila perlu.'):'Belum ada siswa di kelas ini.';
+ }).catch(e=>{$('aMsg').textContent=e.message;pesan(e.message)}).finally(()=>b.disabled=false);
+}
+function simpanSiswa(b){
+ const k=$('aKelas').value,t=$('aTgl').value;
+ b.disabled=true;
+ panggil('absensiSimpanSiswa',[TOKEN,k,t,BARIS.map(x=>({nis:x.nis,status:x.sel.value,ket:x.ket.value}))]).then(r=>{
+  $('aMsg').textContent='Tersimpan untuk '+r.tersimpan+' siswa.';pesan('Absensi kelas tersimpan');
+ }).catch(e=>{$('aMsg').textContent=e.message;pesan(e.message)}).finally(()=>b.disabled=false);
+}
+function catatSaya(status,b){
+ [...$('gBtns').children].forEach(x=>x.setAttribute('aria-pressed',x===b));
+ panggil('absensiGuruSimpan',[TOKEN,status]).then(()=>{$('gMsg').textContent='Tercatat: '+status+' hari ini.';pesan('Kehadiran tercatat')})
+  .catch(e=>{$('gMsg').textContent=e.message;pesan(e.message)});
+}
+
 function keluar(){
  TOKEN=null;PROFIL=null;
  if(window.google&&google.accounts) google.accounts.id.disableAutoSelect();
- $('vApp').hidden=true;$('vLogin').hidden=false;$('lmsg').textContent='';
+ $('vApp').hidden=true;$('vLogin').hidden=false;$('lmsg').textContent='';$('vAbsensi').hidden=true;
 }
 
 window.addEventListener('load',()=>{
