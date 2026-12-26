@@ -1,0 +1,292 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CBT · SDIT Cahaya Qolbu</title>
+<meta name="theme-color" content="#065f46">
+<link rel="manifest" href="manifest.json">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--bg:#06140f;--card:rgba(255,255,255,.1);--line:rgba(255,255,255,.2);--txt:#f2f7f4;--mut:#b9cfc4;--em:#10b981;--gold:#f5c542;--sky:#38bdf8}
+*{box-sizing:border-box;margin:0}
+body{font:14px/1.5 Poppins,system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;padding:18px}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 15% 10%,#10b98155,transparent 50%),radial-gradient(circle at 90% 90%,#38bdf844,transparent 50%);z-index:-1}
+[hidden]{display:none!important}
+.wrap{max-width:1000px;margin:auto;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 10px 34px #0006}
+h1{font-size:22px}h2{font-size:15px;color:var(--mut);font-weight:500;margin-bottom:10px}
+.sub{color:var(--mut);font-size:13px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{flex:1;min-width:120px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--txt);border-radius:14px;padding:10px;font:inherit;font-weight:600;cursor:pointer}
+.tab[aria-pressed=true]{background:linear-gradient(145deg,var(--em),#047857);border-color:transparent}
+input,select,textarea{width:100%;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:#fff;font:inherit}
+textarea{min-height:80px;resize:vertical}
+button.p{cursor:pointer;border:0;border-radius:12px;padding:11px 16px;background:linear-gradient(145deg,var(--em),#047857);color:#fff;font:inherit;font-weight:600}
+button.p:disabled{opacity:.5;cursor:wait}
+button.g{cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:transparent;color:var(--txt);font:inherit}
+.grid2{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.grid3{display:grid;gap:10px;grid-template-columns:1fr 1fr 1fr}
+.lbl{font-size:12px;color:var(--mut);display:block;margin-bottom:4px}
+.tbl{width:100%;border-collapse:collapse}.tbl th,.tbl td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{color:var(--mut);font-weight:500;font-size:12px}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;background:#10b98133;color:#6ee7b7}
+.badge.gold{background:#f5c54233;color:var(--gold)}
+.timer{position:sticky;top:10px;z-index:3;background:linear-gradient(145deg,#f5c542,#d97706);color:#1f1300;border-radius:16px;padding:12px 16px;font-weight:700;display:flex;justify-content:space-between;align-items:center;box-shadow:0 8px 24px #0008}
+.timer.kritis{background:linear-gradient(145deg,#f87171,#b91c1c);color:#fff}
+.soal{background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:8px}
+.opsi{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;border:1px solid var(--line);cursor:pointer}
+.opsi:hover{border-color:var(--sky)}
+.opsi input{width:auto;margin-top:4px}
+.opsi[data-sel=true]{border-color:var(--em);background:#10b98122}
+.nilai{font-size:54px;font-weight:700;color:var(--gold);text-align:center}
+#pesan{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:12px 18px;border-radius:14px;box-shadow:0 12px 30px #0008;max-width:90vw;z-index:9}
+@media(max-width:640px){.grid2,.grid3{grid-template-columns:1fr}}
+</style></head><body>
+<div class="wrap">
+ <div class="card">
+  <h1>CBT · SDIT Cahaya Qolbu</h1>
+  <p class="sub">Ujian berbasis komputer. Guru mengelola soal dan jadwal, siswa mengerjakan ujian.</p>
+  <div class="tabs" style="margin-top:12px">
+   <button class="tab" id="tGuru" aria-pressed="true" onclick="pilihPeran('guru')">Guru</button>
+   <button class="tab" id="tSiswa" aria-pressed="false" onclick="pilihPeran('siswa')">Siswa</button>
+  </div>
+ </div>
+
+ <!-- LOGIN GURU -->
+ <div class="card" id="vLoginGuru">
+  <h2>Masuk guru</h2>
+  <div id="btnGoogle" style="display:flex;justify-content:center;margin:6px 0"></div>
+  <p class="sub" id="lmsg"></p>
+ </div>
+
+ <!-- PANEL GURU -->
+ <div id="vGuru" hidden style="display:grid;gap:16px">
+  <div class="card">
+   <h2>1. Bank soal</h2>
+   <div style="display:grid;gap:10px">
+    <div class="grid2">
+     <div><span class="lbl">Mapel</span><input id="sMapel" placeholder="Contoh: Matematika"></div>
+     <div><span class="lbl">Bobot</span><input id="sBobot" type="number" min="1" value="1"></div>
+    </div>
+    <div><span class="lbl">Pertanyaan</span><textarea id="sTanya" placeholder="Tulis soal di sini"></textarea></div>
+    <div class="grid2">
+     <div><span class="lbl">A</span><input id="sA"></div><div><span class="lbl">B</span><input id="sB"></div>
+     <div><span class="lbl">C</span><input id="sC"></div><div><span class="lbl">D</span><input id="sD"></div>
+    </div>
+    <div class="grid2">
+     <div><span class="lbl">Kunci jawaban</span><select id="sKunci"><option>A</option><option>B</option><option>C</option><option>D</option></select></div>
+     <div style="align-self:end"><button class="p" style="width:100%" onclick="simpanSoal(this)">Simpan soal</button></div>
+    </div>
+   </div>
+   <div style="overflow-x:auto;margin-top:14px"><table class="tbl" id="tSoal"></table></div>
+  </div>
+
+  <div class="card">
+   <h2>2. Jadwal ujian</h2>
+   <div style="display:grid;gap:10px">
+    <div class="grid2">
+     <div><span class="lbl">Judul ujian</span><input id="uJudul" placeholder="Contoh: UTS Matematika"></div>
+     <div><span class="lbl">Mapel</span><input id="uMapel"></div>
+    </div>
+    <div class="grid3">
+     <div><span class="lbl">Kelas</span><select id="uKelas"></select></div>
+     <div><span class="lbl">Mulai</span><input type="datetime-local" id="uMulai"></div>
+     <div><span class="lbl">Selesai</span><input type="datetime-local" id="uSelesai"></div>
+    </div>
+    <div class="grid2">
+     <div><span class="lbl">Durasi (menit)</span><input id="uDurasi" type="number" min="5" max="240" value="60"></div>
+     <div><span class="lbl">Soal yang dipakai: centang di tabel bank soal</span><p class="sub" id="uInfo">0 soal dipilih</p></div>
+    </div>
+    <div><button class="p" onclick="buatUjian(this)">Buat jadwal ujian</button></div>
+   </div>
+   <div style="overflow-x:auto;margin-top:14px"><table class="tbl" id="tUjian"></table></div>
+  </div>
+
+  <div class="card" id="vHasil" hidden>
+   <h2 id="hTitle">Hasil ujian</h2>
+   <div style="overflow-x:auto"><table class="tbl" id="tHasil"></table></div>
+  </div>
+ </div>
+
+ <!-- PANEL SISWA -->
+ <div id="vSiswa" hidden style="display:grid;gap:16px">
+  <div class="card" id="cMasukSiswa">
+   <h2>Masuk siswa</h2>
+   <div class="grid2">
+    <div><span class="lbl">Kelas</span><select id="kelas"><option value="">Pilih kelas</option></select></div>
+    <div><span class="lbl">Nomor Induk Siswa</span><input id="nis" inputmode="numeric" placeholder="NIS"></div>
+   </div>
+   <div style="margin-top:12px"><button class="p" onclick="lihatUjian(this)">Lihat ujian saya</button></div>
+  </div>
+  <div class="card" id="cListUjian" hidden>
+   <h2 id="sapa">Ujian Anda</h2>
+   <div id="listUjian" style="display:grid;gap:10px"></div>
+  </div>
+  <div id="cKerjakan" hidden style="display:grid;gap:12px">
+   <div class="timer" id="timer"><span id="tJudul">Ujian</span><span id="tSisa">--:--</span></div>
+   <div id="soalWrap" style="display:grid;gap:12px"></div>
+   <button class="p" onclick="kirimUjian(this)" style="width:100%;padding:14px">Kirim jawaban</button>
+  </div>
+  <div class="card" id="cNilai" hidden style="text-align:center">
+   <h2>Hasil ujian</h2>
+   <div class="nilai" id="nilaiAkhir">0</div>
+   <p class="sub" id="pesanNilai"></p>
+   <button class="g" style="margin-top:12px" onclick="kembaliDaftar()">Kembali ke daftar ujian</button>
+  </div>
+ </div>
+</div>
+<div id="pesan" role="status" hidden></div>
+
+<script>
+const API_URL='PASTE_LINK_APPS_SCRIPT_DI_SINI';
+const CLIENT_ID='96098662415-tjpuu03jqlufvofcge627brbqgij8ce1.apps.googleusercontent.com';
+const $=id=>document.getElementById(id);
+let TOKEN=null,SESI=null,TIMER=null,JAWAB={},UJIAN_AKTIF=null;
+
+function pesan(t){const p=$('pesan');p.textContent=t;p.hidden=false;clearTimeout(window._t);window._t=setTimeout(()=>p.hidden=true,3500)}
+function panggil(fn,args){
+ if(API_URL.indexOf('PASTE_')===0) return Promise.reject(new Error('Link Apps Script belum diisi di cbt.html.'));
+ const url=API_URL+'?fn='+encodeURIComponent(fn)+'&args='+encodeURIComponent(JSON.stringify(args||[]));
+ return fetch(url).then(r=>r.text()).then(t=>{let d;try{d=JSON.parse(t)}catch(e){throw new Error('Link Apps Script salah atau belum diperbarui.')}if(d.error)throw new Error(d.error);return d.result});
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function tr(cells,tag){const r=document.createElement('tr');cells.forEach(c=>{const e=document.createElement(tag);if(c instanceof Node)e.append(c);else e.textContent=c==null?'':c;r.append(e)});return r}
+
+function pilihPeran(p){
+ const g=p==='guru';
+ $('tGuru').setAttribute('aria-pressed',g);$('tSiswa').setAttribute('aria-pressed',!g);
+ $('vLoginGuru').hidden=!g||!!TOKEN;$('vGuru').hidden=!(g&&TOKEN);
+ $('vSiswa').hidden=g;
+}
+
+/* ===== GURU ===== */
+function setelahLoginGuru(resp){
+ TOKEN=resp.credential;
+ panggil('masukStaf',[TOKEN]).then(p=>{
+  if(!(p.modul.indexOf('*')>=0||p.modul.indexOf('cbt')>=0)) throw new Error('Akun '+p.email+' belum punya akses CBT. Hubungi admin.');
+  $('vLoginGuru').hidden=true;$('vGuru').hidden=false;
+  muatGuru();
+ }).catch(e=>{TOKEN=null;$('lmsg').textContent=e.message})
+}
+function muatGuru(){
+ panggil('daftarKelas',[]).then(k=>{$('uKelas').replaceChildren(...k.map(x=>new Option(x,x)))}).catch(()=>{});
+ muatSoal();muatUjian();
+}
+function muatSoal(){
+ panggil('cbtDaftarSoal',[TOKEN]).then(list=>{
+  const head=tr(['','Mapel','Pertanyaan','Kunci','Bobot'],'th');
+  const rows=list.map(s=>{const c=document.createElement('input');c.type='checkbox';c.value=s.id;c.style.width='auto';c.onchange=hitungPilih;
+   return tr([c,s.mapel,s.pertanyaan,s.kunci,s.bobot],'td')});
+  $('tSoal').replaceChildren(head,...rows);
+  $('tSoal').dataset.n=list.length;hitungPilih();
+ }).catch(e=>pesan(e.message));
+}
+function hitungPilih(){const n=[...document.querySelectorAll('#tSoal input[type=checkbox]:checked')].length;$('uInfo').textContent=n+' soal dipilih'}
+function simpanSoal(b){
+ const d={mapel:$('sMapel').value.trim(),pertanyaan:$('sTanya').value.trim(),A:$('sA').value,B:$('sB').value,C:$('sC').value,D:$('sD').value,kunci:$('sKunci').value,bobot:$('sBobot').value};
+ b.disabled=true;
+ panggil('cbtTambahSoal',[TOKEN,d]).then(()=>{pesan('Soal tersimpan');['sTanya','sA','sB','sC','sD'].forEach(i=>$(i).value='');muatSoal()})
+  .catch(e=>pesan(e.message)).finally(()=>b.disabled=false);
+}
+function buatUjian(b){
+ const soalIds=[...document.querySelectorAll('#tSoal input[type=checkbox]:checked')].map(x=>x.value);
+ const d={judul:$('uJudul').value.trim(),mapel:$('uMapel').value.trim(),kelas:$('uKelas').value,mulai:$('uMulai').value,selesai:$('uSelesai').value,durasi:$('uDurasi').value,soalIds:soalIds};
+ b.disabled=true;
+ panggil('cbtBuatUjian',[TOKEN,d]).then(()=>{pesan('Jadwal ujian dibuat');muatUjian()})
+  .catch(e=>pesan(e.message)).finally(()=>b.disabled=false);
+}
+function muatUjian(){
+ panggil('cbtDaftarUjian',[TOKEN]).then(list=>{
+  $('tUjian').replaceChildren(tr(['Judul','Kelas','Mulai','Selesai','Soal','Status',''],'th'),...list.map(u=>{
+   const btn=document.createElement('button');btn.className='g';btn.textContent='Lihat hasil';btn.onclick=()=>lihatHasil(u.id,u.judul);
+   const st=document.createElement('span');st.className='badge';st.textContent=u.status;
+   return tr([u.judul,u.kelas,u.mulai,u.selesai,u.jumlahSoal,st,btn],'td')}));
+ }).catch(e=>pesan(e.message));
+}
+function lihatHasil(id,judul){
+ panggil('cbtHasilUjian',[TOKEN,id]).then(list=>{
+  $('vHasil').hidden=false;$('hTitle').textContent='Hasil: '+judul;
+  $('tHasil').replaceChildren(tr(['NIS','Nama','Kelas','Nilai','Selesai'],'th'),...list.map(h=>tr([h.nis,h.nama,h.kelas,h.nilai===''?'Belum selesai':h.nilai,h.selesai],'td')));
+  $('vHasil').scrollIntoView({behavior:'smooth'});
+ }).catch(e=>pesan(e.message));
+}
+
+/* ===== SISWA ===== */
+panggil('daftarKelas',[]).then(k=>$('kelas').append(...k.map(x=>new Option(x,x)))).catch(()=>{});
+function lihatUjian(b){
+ const k=$('kelas').value,n=$('nis').value.trim();
+ if(!k||!n){pesan('Pilih kelas dan isi NIS.');return}
+ b.disabled=true;
+ panggil('cbtUjianSiswa',[n,k]).then(list=>{
+  SESI={nis:n,kelas:k};
+  $('sapa').textContent='Ujian untuk kelas '+k;
+  $('listUjian').replaceChildren(...(list.length?list:[{}]).map(u=>{
+   if(!u.id){const p=document.createElement('p');p.className='sub';p.textContent='Belum ada ujian yang aktif untuk kelas Anda.';return p}
+   const c=document.createElement('div');c.className='opsi';c.style.cursor='default';
+   const info=document.createElement('div');info.style.flex='1';
+   info.innerHTML='<b>'+esc(u.judul)+'</b><div class="sub">'+esc(u.mapel)+' · '+u.durasi+' menit · selesai '+esc(u.selesai)+'</div>';
+   const aksi=document.createElement('div');
+   if(u.sudah){const s=document.createElement('span');s.className='badge gold';s.textContent='Nilai: '+u.nilai;aksi.append(s)}
+   else{const m=document.createElement('button');m.className='p';m.textContent='Mulai';m.onclick=()=>mulaiUjian(u.id,u.judul);aksi.append(m)}
+   c.append(info,aksi);return c;
+  }));
+  $('cListUjian').hidden=false;$('cKerjakan').hidden=true;$('cNilai').hidden=true;
+ }).catch(e=>pesan(e.message)).finally(()=>b.disabled=false);
+}
+function mulaiUjian(id,judul){
+ UJIAN_AKTIF=id;
+ panggil('cbtMulai',[SESI.nis,SESI.kelas,id]).then(d=>{
+  JAWAB=d.jawaban||{};
+  $('tJudul').textContent=judul;
+  $('soalWrap').replaceChildren(...d.soal.map((s,i)=>{
+   const box=document.createElement('div');box.className='soal';
+   const q=document.createElement('b');q.textContent=(i+1)+'. '+s.pertanyaan;box.append(q);
+   ['A','B','C','D'].forEach(k=>{
+    const lab=document.createElement('label');lab.className='opsi';lab.dataset.sel=JAWAB[s.id]===k;
+    const r=document.createElement('input');r.type='radio';r.name='s'+s.id;r.value=k;r.checked=JAWAB[s.id]===k;
+    r.onchange=()=>{JAWAB[s.id]=k;lab.parentElement.querySelectorAll('.opsi').forEach(o=>o.dataset.sel=false);lab.dataset.sel=true;simpanSementara()};
+    const t=document.createElement('span');t.textContent=k+'. '+s.pilihan[k];
+    lab.append(r,t);box.append(lab);
+   });
+   return box;
+  }));
+  $('cListUjian').hidden=true;$('cKerjakan').hidden=false;$('cNilai').hidden=true;
+  mulaiHitung(d.sisaDetik);
+  window.scrollTo(0,0);
+ }).catch(e=>pesan(e.message));
+}
+function mulaiHitung(detik){
+ clearInterval(TIMER);
+ let sisa=detik;
+ const tampil=()=>{
+  const m=String(Math.floor(sisa/60)).padStart(2,'0'),s=String(sisa%60).padStart(2,'0');
+  $('tSisa').textContent=m+':'+s;
+  $('timer').classList.toggle('kritis',sisa<=300);
+ };
+ tampil();
+ TIMER=setInterval(()=>{sisa--;tampil();if(sisa<=0){clearInterval(TIMER);pesan('Waktu habis, jawaban dikirim otomatis');kirimUjian(null,true)}},1000);
+}
+let SIMPAN_T=null;
+function simpanSementara(){
+ clearTimeout(SIMPAN_T);
+ SIMPAN_T=setTimeout(()=>{panggil('cbtSimpanJawaban',[SESI.nis,SESI.kelas,UJIAN_AKTIF,JAWAB]).catch(()=>{})},600);
+}
+function kirimUjian(b,otomatis){
+ if(!otomatis&&!confirm('Kirim jawaban sekarang? Jawaban tidak bisa diubah setelah dikirim.')) return;
+ if(b) b.disabled=true;
+ panggil('cbtKirim',[SESI.nis,SESI.kelas,UJIAN_AKTIF,JAWAB]).then(r=>{
+  clearInterval(TIMER);
+  $('cKerjakan').hidden=true;$('cNilai').hidden=false;
+  $('nilaiAkhir').textContent=r.nilai;
+  $('pesanNilai').textContent='Jawaban Anda sudah terkirim dan dinilai otomatis.';
+ }).catch(e=>pesan(e.message)).finally(()=>{if(b)b.disabled=false});
+}
+function kembaliDaftar(){lihatUjian({disabled:false})}
+
+/* ===== GOOGLE LOGIN ===== */
+window.addEventListener('load',()=>{
+ const cek=setInterval(()=>{
+  if(!(window.google&&google.accounts&&google.accounts.id)) return;
+  clearInterval(cek);
+  google.accounts.id.initialize({client_id:CLIENT_ID,callback:setelahLoginGuru,auto_select:false});
+  google.accounts.id.renderButton($('btnGoogle'),{theme:'filled_black',size:'large',text:'signin_with',shape:'pill',width:280});
+ },200);
+});
+</script></body></html>
