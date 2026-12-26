@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDIT Cahaya Qolbu · Portal</title>
+<meta name="theme-color" content="#312e81">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SDIT Cahaya Qolbu">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0f1f;--card:rgba(255,255,255,.1);--line:rgba(255,255,255,.2);--txt:#f5f6fb;--mut:#c9cde0}
+*{box-sizing:border-box;margin:0}
+body{font:14px/1.5 Poppins,system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;padding:28px 18px}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 18% 12%,#7c3aed66,transparent 55%),radial-gradient(circle at 88% 88%,#0ea5e966,transparent 55%);z-index:-1}
+.wrap{max-width:960px;margin:auto;display:grid;gap:22px}
+.head{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.head img{width:88px;height:88px;border-radius:22px;background:#fff;box-shadow:0 12px 30px #0008}
+.head h1{font-size:24px;font-weight:700}
+.head p{color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+a.kartu{display:grid;gap:8px;text-decoration:none;color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 10px 34px #0006;transition:transform .25s,border-color .25s}
+a.kartu:hover{transform:translateY(-4px);border-color:#a78bfa}
+a.kartu .ic{font-size:30px}
+a.kartu h2{font-size:17px;font-weight:600}
+a.kartu p{color:var(--mut);font-size:13px}
+a.kartu .go{margin-top:6px;font-size:13px;font-weight:600;color:#c4b5fd}
+.foot{color:var(--mut);font-size:12px;text-align:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="wrap">
+ <div class="head">
+  <img src="icon-192.png" alt="Logo SDIT Cahaya Qolbu">
+  <div><h1>SDIT Cahaya Qolbu</h1><p>Pilih aplikasi yang ingin dibuka</p></div>
+ </div>
+
+ <div class="grid">
+  <a class="kartu" href="ramadhan.html">
+   <div class="ic">🌙</div>
+   <h2>Ramadhan Ceria</h2>
+   <p>Jurnal ibadah siswa, rekap guru, jadwal sahur dan berbuka, serta tausyiah.</p>
+   <span class="go">Buka →</span>
+  </a>
+  <a class="kartu" href="staf.html">
+   <div class="ic">🏫</div>
+   <h2>Portal Staf</h2>
+   <p>Login staf dengan Google. Absensi, broadcast email, dan Sarpras.</p>
+   <span class="go">Buka →</span>
+  </a>
+  <a class="kartu" href="cbt.html">
+   <div class="ic">📝</div>
+   <h2>CBT</h2>
+   <p>Ujian berbasis komputer. Guru mengelola soal dan jadwal, siswa mengerjakan ujian.</p>
+   <span class="go">Buka →</span>
+  </a>
+ </div>
+
+ <p class="foot">Simpan halaman ini ke layar utama HP agar mudah dibuka kembali.</p>
+</div>
+</body></html>
