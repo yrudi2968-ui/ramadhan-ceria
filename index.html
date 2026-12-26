@@ -66,6 +66,35 @@ a.kartu .go{margin-top:6px;font-size:13px;font-weight:600;color:#c4b5fd}
 .kal-detail{margin-top:12px;background:rgba(0,0,0,.25);border-radius:14px;padding:12px 14px;min-height:56px;font-size:13px;line-height:1.6}
 .kal-detail b{color:var(--gold)}
 @keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+
+/* ===== JADWAL SHOLAT ===== */
+.jam-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.jam{font-size:44px;font-weight:700;letter-spacing:.03em;font-variant-numeric:tabular-nums;line-height:1.1}
+.tgl{color:var(--mut);font-size:13px}
+.lokasi{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.lokasi b{color:var(--txt)}
+.btn2{background:rgba(255,255,255,.12);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:7px 12px;font:inherit;font-size:12px;cursor:pointer}
+.btn2:hover{border-color:#a78bfa}
+.kota-form{display:flex;gap:8px;margin-top:12px}
+.kota-form input{flex:1;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;padding:9px 12px;color:#fff;font:inherit}
+.tabs2{display:flex;gap:8px;margin:14px 0}
+.tabs2 button{flex:1;background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:9px;font:inherit;font-weight:600;cursor:pointer}
+.tabs2 button[aria-pressed=true]{background:linear-gradient(145deg,#8b7cf6,#6366f1);border-color:transparent}
+.hitung-besar{background:linear-gradient(145deg,rgba(124,58,237,.45),rgba(14,165,233,.3));border:1px solid var(--line);border-radius:18px;padding:16px;text-align:center;cursor:pointer}
+.hitung-besar .lbl{font-size:13px;color:#e0e7ff}
+.hitung-besar .angka{font-size:38px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:4px}
+.waktu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:12px}
+.wk{background:rgba(0,0,0,.25);border:1px solid transparent;border-radius:16px;padding:12px 8px;text-align:center;color:var(--txt);cursor:pointer;font:inherit;transition:transform .2s,border-color .2s}
+.wk:hover{transform:translateY(-3px);border-color:#a78bfa}
+.wk small{display:block;color:var(--mut);font-size:12px}
+.wk b{display:block;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.wk.aktif{background:linear-gradient(145deg,rgba(252,211,77,.3),rgba(245,158,11,.18));border-color:var(--gold)}
+.wk.imsak{border-color:#38bdf8}
+.jtab{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.jtab th,.jtab td{padding:7px 6px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+.jtab th{color:var(--mut);font-weight:600}
+.jtab tr.hari-ini td{background:rgba(252,211,77,.2);font-weight:700}
+.jtab tr.ram td:first-child{color:var(--gold)}
 @media(max-width:640px){.hitung{grid-template-columns:repeat(2,1fr)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -89,6 +118,21 @@ a.kartu .go{margin-top:6px;font-size:13px;font-weight:600;color:#c4b5fd}
    <div><b id="hM">--</b><span>menit</span></div>
    <div><b id="hD">--</b><span>detik</span></div>
   </div>
+ </section>
+
+ <section class="kaca" id="jadwal" aria-label="Jadwal sholat">
+  <div class="jam-head">
+   <div><div class="judul">Jam sekarang (WIB)</div><div class="jam" id="jam">--:--:--</div><div class="tgl" id="tglHari"></div></div>
+   <div class="lokasi"><span>Lokasi: <b id="lokNama">Pamanukan</b></span><button class="btn2" id="gantiKota" type="button">Ganti kota</button><button class="btn2" id="lokasiSaya" type="button">Lokasi saya</button></div>
+  </div>
+  <div class="kota-form" id="kotaForm" hidden><input id="kotaIn" placeholder="Nama kota, misalnya Subang"><button class="btn2" id="kotaOk" type="button">Simpan</button></div>
+  <div class="tabs2"><button id="tabHari" type="button" aria-pressed="true">Hari ini</button><button id="tabBulan" type="button" aria-pressed="false">Sebulan</button></div>
+  <div id="viewHari">
+   <div class="hitung-besar" id="hitungBesar" title="Ketuk untuk kembali ke target otomatis"><div class="lbl" id="hitungLabel">Memuat jadwal…</div><div class="angka" id="hitungAngka">--:--:--</div></div>
+   <div class="waktu-grid" id="waktuGrid"></div>
+  </div>
+  <div id="viewBulan" hidden><div style="overflow-x:auto"><table class="jtab"><thead><tr><th>Tanggal</th><th>Imsak</th><th>Subuh</th><th>Terbit</th><th>Dzuhur</th><th>Ashar</th><th>Maghrib</th><th>Isya</th></tr></thead><tbody id="jBody"></tbody></table></div></div>
+  <p class="sub" id="jadwalMsg" style="margin-top:10px;font-size:12px;color:var(--mut)"></p>
  </section>
 
  <section class="kaca" id="kal" aria-label="Kalender">
@@ -246,5 +290,152 @@ $('kPrev').onclick=()=>{KM--;if(KM<0){KM=11;KY--}render()};
 $('kNext').onclick=()=>{KM++;if(KM>11){KM=0;KY++}render()};
 $('kHariIni').onclick=()=>{KY=wib.y;KM=wib.m;KPILIH=kunci(wib.y,wib.m,wib.d);render();detail(new Date(Date.UTC(wib.y,wib.m,wib.d,12)),hijri(new Date(Date.UTC(wib.y,wib.m,wib.d,12))))};
 render();
+
+/* ===== JAM DAN JADWAL SHOLAT ===== */
+const METODE='method=20';
+let LOK=JSON.parse(localStorage.getItem('rc_lokasi')||'null')||{kota:'Pamanukan',lat:null,lng:null};
+let BULAN=null, HARI=null, TARGET_KLIK=null, TIMES_TODAY=null, RAMADHAN=false;
+const CUT=s=>String(s||'').split(' ')[0];
+function ymdWib(d){
+ const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d).map(x=>[x.type,x.value]));
+ return p.year+'-'+p.month+'-'+p.day;
+}
+function dmy(ymd){const [y,m,d]=ymd.split('-');return d+'-'+m+'-'+y}
+function msWib(ymd,hm){return Date.parse(ymd+'T'+hm+':00+07:00')}
+function waktuDari(e){
+ const t=e.timings;
+ return {Imsak:CUT(t.Imsak),Subuh:CUT(t.Fajr),Terbit:CUT(t.Sunrise),Dzuhur:CUT(t.Dhuhr),Ashar:CUT(t.Asr),Maghrib:CUT(t.Maghrib),Isya:CUT(t.Isha)};
+}
+function cariHari(ymd){return (BULAN||[]).find(e=>e.date.gregorian.date===dmy(ymd))||null}
+function paramLok(){return LOK.lat!==null?'latitude='+LOK.lat+'&longitude='+LOK.lng:'city='+encodeURIComponent(LOK.kota)+'&country=Indonesia'}
+async function muatBulan(){
+ const d=new Date(Date.now()+7*3600e3);
+ const y=d.getUTCFullYear(), m=d.getUTCMonth()+1;
+ const kunciCache='rc_jadwal_'+(LOK.lat!==null?LOK.lat+','+LOK.lng:LOK.kota)+'_'+y+'_'+m;
+ try{const c=JSON.parse(localStorage.getItem(kunciCache)||'null');if(c&&c.length){BULAN=c;return}}catch(e){}
+ const url=(LOK.lat!==null?'https://api.aladhan.com/v1/calendar?':'https://api.aladhan.com/v1/calendarByCity?')+paramLok()+'&'+METODE+'&month='+m+'&year='+y;
+ const r=await fetch(url);
+ const j=await r.json();
+ if(j.code!==200||!Array.isArray(j.data)) throw new Error('Jadwal tidak bisa dimuat untuk lokasi ini.');
+ BULAN=j.data;
+ try{localStorage.setItem(kunciCache,JSON.stringify(BULAN))}catch(e){}
+}
+function hitungTarget(){
+ const now=Date.now();
+ const ymd=ymdWib(new Date(now));
+ const hari=cariHari(ymd);
+ if(!hari){return null}
+ const T=waktuDari(hari);RAMADHAN=hari.date.hijri.month.number===9;
+ const besok=ymdWib(new Date(now+864e5));
+ const hBesok=cariHari(besok);
+ const urut=[['Subuh',T.Subuh],['Terbit',T.Terbit],['Dzuhur',T.Dzuhur],['Ashar',T.Ashar],['Maghrib',T.Maghrib],['Isya',T.Isya]];
+ if(TARGET_KLIK){
+  let ms=TARGET_KLIK.ms;
+  if(ms<=now) ms+=864e5;
+  return {label:TARGET_KLIK.label,ms:ms,manual:true,T:T,ymd:ymd};
+ }
+ if(RAMADHAN){
+  const imsak=msWib(ymd,T.Imsak);
+  if(now<imsak) return {label:'Batas sahur (imsak)',ms:imsak,T:T,ymd:ymd};
+  const magrib=msWib(ymd,T.Maghrib);
+  if(now<magrib) return {label:'Waktu berbuka',ms:magrib,T:T,ymd:ymd};
+  const im2=hBesok?msWib(besok,waktuDari(hBesok).Imsak):imsak+864e5;
+  return {label:'Batas sahur besok (imsak)',ms:im2,T:T,ymd:ymd};
+ }
+ for(const [nama,hm] of urut){
+  const ms=msWib(ymd,hm);
+  if(ms>now) return {label:'Menuju '+nama,ms:ms,T:T,ymd:ymd};
+ }
+ const subuhBesok=hBesok?msWib(besok,waktuDari(hBesok).Subuh):msWib(ymd,T.Subuh)+864e5;
+ return {label:'Menuju Subuh besok',ms:subuhBesok,T:T,ymd:ymd};
+}
+function aktifNama(T,ymd){
+ const now=Date.now();
+ const urut=[['Subuh',T.Subuh],['Terbit',T.Terbit],['Dzuhur',T.Dzuhur],['Ashar',T.Ashar],['Maghrib',T.Maghrib],['Isya',T.Isya]];
+ let aktif='Isya';
+ for(const [nama,hm] of urut){if(msWib(ymd,hm)<=now) aktif=nama}
+ if(now<msWib(ymd,T.Subuh)) aktif='Isya';
+ return aktif;
+}
+function updateHitung(){
+ const t=hitungTarget();
+ if(!t){$('hitungLabel').textContent='Jadwal bulan ini belum tersedia';$('hitungAngka').textContent='--:--:--';return}
+ const d=Math.max(0,t.ms-Date.now());
+ const hh=String(Math.floor(d/36e5)).padStart(2,'0'),mm=String(Math.floor(d%36e5/6e4)).padStart(2,'0'),ss=String(Math.floor(d%6e4/1e3)).padStart(2,'0');
+ $('hitungLabel').textContent=(RAMADHAN?'Ramadhan · ':'')+t.label+(t.manual?' (ketuk untuk kembali otomatis)':'');
+ $('hitungAngka').textContent=hh+':'+mm+':'+ss;
+}
+function renderWaktu(){
+ const hari=cariHari(ymdWib(new Date()));
+ if(!hari){$('waktuGrid').replaceChildren();return}
+ const T=waktuDari(hari);
+ const aktif=aktifNama(T,ymdWib(new Date()));
+ const daftar=[['Imsak',T.Imsak,'imsak'],['Subuh',T.Subuh],['Terbit',T.Terbit],['Dzuhur',T.Dzuhur],['Ashar',T.Ashar],['Maghrib',T.Maghrib],['Isya',T.Isya]];
+ $('waktuGrid').replaceChildren(...daftar.map(([nama,jam,ekstra])=>{
+  const b=document.createElement('button');b.type='button';
+  b.className='wk'+(nama===aktif?' aktif':'')+(ekstra?' imsak':'');
+  const s=document.createElement('small');s.textContent=nama+(nama==='Imsak'?' (batas sahur)':nama==='Maghrib'?' (berbuka)':'');
+  const v=document.createElement('b');v.textContent=jam;
+  b.append(s,v);
+  b.onclick=()=>{
+   const ms=msWib(ymdWib(new Date()),jam);
+   TARGET_KLIK={label:'Menuju '+nama,ms:ms};
+   updateHitung();
+  };
+  return b;
+ }));
+}
+function renderBulan(){
+ const tbody=$('jBody');
+ const hariIni=ymdWib(new Date());
+ tbody.replaceChildren(...(BULAN||[]).map(e=>{
+  const ymd=e.date.gregorian.date.split('-').reverse().join('-');
+  const T=waktuDari(e);
+  const tr=document.createElement('tr');
+  if(ymd===hariIni) tr.className='hari-ini';
+  if(e.date.hijri.month.number===9) tr.classList.add('ram');
+  const isi=[e.date.gregorian.day+' '+e.date.gregorian.month.en.slice(0,3),T.Imsak,T.Subuh,T.Terbit,T.Dzuhur,T.Ashar,T.Maghrib,T.Isya];
+  isi.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});
+  return tr;
+ }));
+}
+function tampilLokasi(){$('lokNama').textContent=LOK.lat!==null?'Lokasi saya':LOK.kota+', Indonesia'}
+async function muatSemua(){
+ $('jadwalMsg').textContent='Memuat jadwal…';
+ try{
+  await muatBulan();
+  $('jadwalMsg').textContent='Jadwal: Kemenag RI (perhitungan waktu sholat). Pastikan sesuai jadwal resmi wilayah sekolah.';
+  renderWaktu();renderBulan();updateHitung();
+ }catch(e){
+  $('jadwalMsg').textContent=e.message+' Periksa koneksi internet, atau ganti kota.';
+ }
+}
+function tickJam(){
+ $('jam').textContent=new Intl.DateTimeFormat('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,timeZone:TZ}).format(new Date()).replace(/\./g,':');
+ $('tglHari').textContent=fmtM.format(new Date());
+ updateHitung();
+}
+$('hitungBesar').onclick=()=>{TARGET_KLIK=null;updateHitung()};
+$('tabHari').onclick=()=>{$('tabHari').setAttribute('aria-pressed',true);$('tabBulan').setAttribute('aria-pressed',false);$('viewHari').hidden=false;$('viewBulan').hidden=true};
+$('tabBulan').onclick=()=>{$('tabBulan').setAttribute('aria-pressed',true);$('tabHari').setAttribute('aria-pressed',false);$('viewHari').hidden=true;$('viewBulan').hidden=false;renderBulan()};
+$('gantiKota').onclick=()=>{$('kotaForm').hidden=!$('kotaForm').hidden;$('kotaIn').value=LOK.kota||'';$('kotaIn').focus()};
+$('kotaOk').onclick=()=>{
+ const k=$('kotaIn').value.trim();
+ if(!k){pesan_('Tulis nama kota dulu.');return}
+ LOK={kota:k,lat:null,lng:null};localStorage.setItem('rc_lokasi',JSON.stringify(LOK));
+ $('kotaForm').hidden=true;tampilLokasi();muatSemua();
+};
+$('lokasiSaya').onclick=()=>{
+ if(!navigator.geolocation){$('jadwalMsg').textContent='Browser ini tidak mendukung lokasi.';return}
+ $('jadwalMsg').textContent='Mengambil lokasi…';
+ navigator.geolocation.getCurrentPosition(p=>{
+  LOK={kota:null,lat:+p.coords.latitude.toFixed(4),lng:+p.coords.longitude.toFixed(4)};
+  localStorage.setItem('rc_lokasi',JSON.stringify(LOK));tampilLokasi();muatSemua();
+ },()=>{$('jadwalMsg').textContent='Lokasi tidak diizinkan. Gunakan Ganti kota.'},{timeout:10000});
+};
+function pesan_(t){$('jadwalMsg').textContent=t}
+tampilLokasi();
+tickJam();setInterval(tickJam,1000);
+muatSemua();
 </script>
 </body></html>
