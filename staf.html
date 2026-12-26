@@ -94,8 +94,9 @@ function pesan(t){const p=$('pesan');p.textContent=t;p.hidden=false;clearTimeout
 
 /* Memanggil fungsi di Apps Script lewat link */
 function panggil(fn,args){
+ if(API_URL.indexOf('PASTE_')===0) return Promise.reject(new Error('Link Apps Script belum diisi. Buka staf.html di GitHub, lalu isi API_URL.'));
  const url=API_URL+'?fn='+encodeURIComponent(fn)+'&args='+encodeURIComponent(JSON.stringify(args||[]));
- return fetch(url).then(r=>r.json()).then(d=>{if(d.error)throw new Error(d.error);return d.result});
+ return fetch(url).then(r=>r.text()).then(t=>{let d;try{d=JSON.parse(t)}catch(e){throw new Error('Link Apps Script salah atau belum diperbarui. Periksa API_URL dan deploy ulang.')}if(d.error)throw new Error(d.error);return d.result});
 }
 
 /* Dipanggil oleh Google setelah staf berhasil login */
