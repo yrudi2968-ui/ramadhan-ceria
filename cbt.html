@@ -140,7 +140,7 @@ button.g{cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:
    <button class="p" onclick="kirimUjian(this)" style="width:100%;padding:14px">Kirim jawaban</button>
   </div>
   <div class="card" id="cNilai" hidden style="text-align:center">
-   <h2>Hasil ujian</h2>
+   <h2>Jawaban terkirim</h2>
    <div class="nilai" id="nilaiAkhir">0</div>
    <p class="sub" id="pesanNilai"></p>
    <button class="g" style="margin-top:12px" onclick="kembaliDaftar()">Kembali ke daftar ujian</button>
@@ -309,7 +309,7 @@ function lihatUjian(b){
    const info=document.createElement('div');info.style.flex='1';
    info.innerHTML='<b>'+esc(u.judul)+'</b><div class="sub">'+esc(u.mapel)+' · '+u.durasi+' menit · selesai '+esc(u.selesai)+'</div>';
    const aksi=document.createElement('div');
-   if(u.sudah){const s=document.createElement('span');s.className='badge gold';s.textContent='Nilai: '+u.nilai;aksi.append(s)}
+   if(u.sudah){const s=document.createElement('span');s.className='badge';s.textContent='Sudah dikerjakan';aksi.append(s)}
    else{const m=document.createElement('button');m.className='p';m.textContent='Mulai';m.onclick=()=>mulaiUjian(u.id,u.judul);aksi.append(m)}
    c.append(info,aksi);return c;
   }));
@@ -360,8 +360,8 @@ function kirimUjian(b,otomatis){
  panggil('cbtKirim',[SESI.nis,SESI.kelas,UJIAN_AKTIF,JAWAB]).then(r=>{
   clearInterval(TIMER);
   $('cKerjakan').hidden=true;$('cNilai').hidden=false;
-  $('nilaiAkhir').textContent=r.nilai;
-  $('pesanNilai').textContent='Jawaban Anda sudah terkirim dan dinilai otomatis.';
+  $('nilaiAkhir').hidden=true;
+  $('pesanNilai').textContent='Jawaban Anda sudah terkirim. Hasil akan diumumkan oleh guru.';
  }).catch(e=>pesan(e.message)).finally(()=>{if(b)b.disabled=false});
 }
 function kembaliDaftar(){lihatUjian({disabled:false})}
