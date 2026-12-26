@@ -1,0 +1,159 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal Staf · SDIT Cahaya Qolbu</title>
+<meta name="theme-color" content="#312e81">
+<link rel="manifest" href="manifest.json">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--bg:#0b0f1f;--card:rgba(255,255,255,.12);--line:rgba(255,255,255,.22);--txt:#f5f6fb;--mut:#d9dcec;--vio:#8b7cf6;--amb:#fbbf24}
+*{box-sizing:border-box;margin:0}
+body{font:14px/1.5 Poppins,system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;padding:20px}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 20% 10%,#4c1d9566,transparent 55%),radial-gradient(circle at 85% 90%,#0ea5e966,transparent 55%);z-index:-1}
+[hidden]{display:none!important}
+.wrap{max-width:900px;margin:auto;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 10px 36px rgba(0,0,0,.28)}
+h1{font-size:22px}h2{font-size:15px;color:var(--mut);font-weight:500;margin-bottom:10px}
+.sub{color:var(--mut)}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.mod{display:grid;gap:4px;padding:16px;border-radius:16px;background:rgba(10,12,25,.4);border:1px solid var(--line);color:var(--txt);text-decoration:none;transition:transform .2s,border-color .2s}
+.mod:hover{transform:translateY(-3px);border-color:var(--vio)}
+.mod.off{opacity:.45;pointer-events:none}
+.mod .ic{font-size:26px}.mod small{color:var(--mut)}
+input,select,textarea{width:100%;background:rgba(10,12,25,.45);border:1px solid var(--line);border-radius:12px;padding:11px 13px;color:#fff;font:inherit}
+textarea{min-height:110px;resize:vertical}
+button{cursor:pointer;border:0;border-radius:12px;padding:11px 16px;background:var(--vio);color:#fff;font:inherit;font-weight:600}
+button:disabled{opacity:.5;cursor:wait}
+button.ghost{background:transparent;border:1px solid var(--line)}
+.grid2{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.lbl{font-size:12px;color:var(--mut);display:block;margin-bottom:4px}
+#pesan{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:12px 18px;border-radius:14px;box-shadow:0 12px 30px #0008;max-width:90vw;z-index:9}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+</style></head><body>
+<div class="wrap">
+ <div class="card" id="vLogin">
+  <h1>Portal Staf</h1>
+  <p class="sub">SDIT Cahaya Qolbu · masuk dengan akun Google sekolah Anda.</p>
+  <div id="btnGoogle" style="margin-top:16px"></div>
+  <p class="sub" id="lmsg" style="margin-top:12px"></p>
+ </div>
+
+ <div id="vApp" hidden style="display:grid;gap:16px">
+  <div class="card">
+   <h1 id="sapa">Halo</h1>
+   <p class="sub" id="peran"></p>
+   <button class="ghost" onclick="keluar()" style="margin-top:12px">Keluar</button>
+  </div>
+
+  <div class="card">
+   <h2>Modul</h2>
+   <div class="menu" id="menu"></div>
+  </div>
+
+  <div class="card" id="vBroadcast" hidden>
+   <h2>📣 Broadcast email</h2>
+   <div style="display:grid;gap:12px">
+    <div><span class="lbl">Judul</span><input id="bJudul" placeholder="Contoh: Pengumuman libur sekolah"></div>
+    <div><span class="lbl">Isi pesan</span><textarea id="bIsi" placeholder="Tulis pesan di sini"></textarea></div>
+    <div class="grid2">
+     <div><span class="lbl">Penerima</span>
+      <select id="bTarget" onchange="ubahTarget()">
+       <option value="semua-guru">Semua guru</option>
+       <option value="semua-staf">Semua staf</option>
+       <option value="daftar">Daftar email sendiri</option>
+      </select></div>
+     <div id="bDaftarWrap" hidden><span class="lbl">Daftar email (pisahkan dengan koma)</span><input id="bDaftar" placeholder="a@contoh.com, b@contoh.com"></div>
+    </div>
+    <div><button id="bKirim" onclick="kirim(this)">Kirim broadcast</button></div>
+    <p class="sub" id="bHasil"></p>
+   </div>
+  </div>
+ </div>
+</div>
+<div id="pesan" role="status" hidden></div>
+
+<script>
+/* Ganti dengan link Apps Script yang sama dengan di index.html */
+const API_URL='PASTE_LINK_APPS_SCRIPT_DI_SINI';
+const CLIENT_ID='96098662415-tjpuu03jqlufvofcge627brbqgij8ce1.apps.googleusercontent.com';
+const $=id=>document.getElementById(id);
+let TOKEN=null,PROFIL=null;
+
+const MODUL=[
+ ['ramadhan','🌙','Ramadhan Ceria','Aplikasi ibadah siswa dan guru','index.html'],
+ ['absensi','🗓️','Absensi','Hadir, izin, sakit, alpa','#'],
+ ['broadcast','📣','Broadcast','Kirim email ke guru dan staf',null],
+ ['keuangan','💰','Keuangan','SPP dan pengeluaran','#'],
+ ['tu','🗂️','TU','Surat masuk dan keluar','#'],
+ ['humas','📰','Humas','Berita dan pengumuman','#'],
+ ['sarpras','🛠️','Sarpras','Inventaris dan kerusakan','#'],
+ ['security','🛡️','Security','Buku tamu dan izin keluar','#'],
+ ['kebersihan','🧹','Kebersihan','Jadwal piket','#'],
+ ['kantin','🍱','Kantin','Transaksi dan stok','#']
+];
+
+function pesan(t){const p=$('pesan');p.textContent=t;p.hidden=false;clearTimeout(window._t);window._t=setTimeout(()=>p.hidden=true,3500)}
+
+/* Memanggil fungsi di Apps Script lewat link */
+function panggil(fn,args){
+ const url=API_URL+'?fn='+encodeURIComponent(fn)+'&args='+encodeURIComponent(JSON.stringify(args||[]));
+ return fetch(url).then(r=>r.json()).then(d=>{if(d.error)throw new Error(d.error);return d.result});
+}
+
+/* Dipanggil oleh Google setelah staf berhasil login */
+function setelahLogin(resp){
+ TOKEN=resp.credential;
+ $('lmsg').textContent='Memeriksa akun…';
+ panggil('masukStaf',[TOKEN]).then(p=>{
+  PROFIL=p;
+  $('vLogin').hidden=true;$('vApp').hidden=false;
+  $('sapa').textContent='Halo, '+p.nama;
+  $('peran').textContent=p.peran;
+  bangunMenu(p.modul);
+  if(p.modul.indexOf('*')>=0||p.modul.indexOf('broadcast')>=0) $('vBroadcast').hidden=false;
+ }).catch(e=>{$('lmsg').textContent=e.message;TOKEN=null});
+}
+
+function bangunMenu(izin){
+ const semua=izin.indexOf('*')>=0;
+ $('menu').replaceChildren(...MODUL.map(([k,ic,nama,ket,link])=>{
+  const boleh=semua||izin.indexOf(k)>=0;
+  const a=document.createElement('a');
+  a.className='mod'+(boleh?'':' off');
+  a.href=link&&link!=='#'?link:'#';
+  if(k==='broadcast') a.onclick=e=>{e.preventDefault();$('vBroadcast').scrollIntoView({behavior:'smooth'})};
+  if(link==='#'||!link) a.onclick=e=>{e.preventDefault();pesan('Modul '+nama+' akan dibuat pada tahap berikutnya.')};
+  a.append(...[Object.assign(document.createElement('span'),{className:'ic',textContent:ic}),
+   Object.assign(document.createElement('b'),{textContent:nama}),
+   Object.assign(document.createElement('small'),{textContent:ket})]);
+  return a;
+ }));
+}
+
+function ubahTarget(){$('bDaftarWrap').hidden=$('bTarget').value!=='daftar'}
+
+function kirim(b){
+ if(!TOKEN){pesan('Sesi habis. Silakan masuk ulang.');return}
+ const d={judul:$('bJudul').value.trim(),isi:$('bIsi').value.trim(),target:$('bTarget').value,daftar:$('bDaftar').value};
+ if(!d.judul||!d.isi){pesan('Judul dan isi pesan wajib diisi.');return}
+ if(!confirm('Kirim broadcast ini sekarang?')) return;
+ b.disabled=true;$('bHasil').textContent='Mengirim…';
+ panggil('broadcast',[TOKEN,d]).then(r=>{
+  $('bHasil').textContent='Terkirim: '+r.terkirim+' · Gagal: '+r.gagal;
+  pesan('Broadcast selesai');
+ }).catch(e=>{$('bHasil').textContent=e.message;pesan(e.message)}).finally(()=>b.disabled=false);
+}
+
+function keluar(){
+ TOKEN=null;PROFIL=null;
+ if(window.google&&google.accounts) google.accounts.id.disableAutoSelect();
+ $('vApp').hidden=true;$('vLogin').hidden=false;$('lmsg').textContent='';
+}
+
+window.addEventListener('load',()=>{
+ const cek=setInterval(()=>{
+  if(!(window.google&&google.accounts&&google.accounts.id)) return;
+  clearInterval(cek);
+  google.accounts.id.initialize({client_id:CLIENT_ID,callback:setelahLogin,auto_select:false});
+  google.accounts.id.renderButton($('btnGoogle'),{theme:'filled_black',size:'large',text:'signin_with',shape:'pill',width:280});
+ },200);
+});
+</script></body></html>
