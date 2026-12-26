@@ -158,9 +158,9 @@ let TOKEN=null,SESI=null,TIMER=null,JAWAB={},UJIAN_AKTIF=null;
 
 function pesan(t){const p=$('pesan');p.textContent=t;p.hidden=false;clearTimeout(window._t);window._t=setTimeout(()=>p.hidden=true,3500)}
 function panggil(fn,args){
- if(API_URL.indexOf('PASTE_')===0) return Promise.reject(new Error('Link Apps Script belum diisi di cbt.html.'));
- const url=API_URL+'?fn='+encodeURIComponent(fn)+'&args='+encodeURIComponent(JSON.stringify(args||[]));
- return fetch(url).then(r=>r.text()).then(t=>{let d;try{d=JSON.parse(t)}catch(e){throw new Error('Link Apps Script salah atau belum diperbarui.')}if(d.error)throw new Error(d.error);return d.result});
+ if(API_URL.indexOf('PASTE_')===0) return Promise.reject(new Error('Link Apps Script belum diisi.'));
+ return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args||[]})})
+  .then(r=>r.text()).then(t=>{let d;try{d=JSON.parse(t)}catch(e){throw new Error('Link Apps Script salah atau belum diperbarui.')}if(d.error)throw new Error(d.error);return d.result});
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function tr(cells,tag){const r=document.createElement('tr');cells.forEach(c=>{const e=document.createElement(tag);if(c instanceof Node)e.append(c);else e.textContent=c==null?'':c;r.append(e)});return r}
