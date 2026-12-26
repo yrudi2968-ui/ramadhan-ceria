@@ -40,6 +40,32 @@ a.kartu p{color:var(--mut);font-size:13px}
 a.kartu .go{margin-top:6px;font-size:13px;font-weight:600;color:#c4b5fd}
 #pasang{display:none;justify-self:center;background:linear-gradient(145deg,#8b7cf6,#6366f1);color:#fff;border:0;border-radius:14px;padding:12px 20px;font:inherit;font-weight:600;cursor:pointer}
 .foot{color:var(--mut);font-size:12px;text-align:center}
+
+/* ===== KALENDER ===== */
+.kal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.kal-head b{display:block;font-size:17px;font-weight:700;text-align:center}
+.kal-head small{display:block;color:var(--gold);font-size:12px;text-align:center}
+.kal-head button{background:rgba(255,255,255,.12);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:6px 14px;font:inherit;font-size:18px;cursor:pointer}
+.kal-head button.hari{font-size:12px;padding:6px 12px}
+.kal-hari,.kal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.kal-hari span{text-align:center;color:var(--mut);font-size:12px;font-weight:600;padding:4px 0}
+.kal-grid button{background:rgba(0,0,0,.2);border:1px solid transparent;color:var(--txt);border-radius:12px;padding:6px 2px;min-height:54px;display:grid;justify-items:center;align-content:center;cursor:pointer;font:inherit;transition:transform .15s,border-color .15s;animation:pop .35s ease both}
+.kal-grid button:hover{transform:translateY(-2px);border-color:#a78bfa}
+.kal-grid button b{font-size:15px;font-weight:600}
+.kal-grid button small{font-size:10px;color:var(--mut)}
+.kal-grid button.kosong{background:transparent;cursor:default;pointer-events:none}
+.kal-grid button.ram{background:linear-gradient(145deg,rgba(252,211,77,.28),rgba(245,158,11,.18));border-color:rgba(252,211,77,.4)}
+.kal-grid button.ram small{color:var(--gold)}
+.kal-grid button.gan{background:linear-gradient(145deg,rgba(16,185,129,.4),rgba(5,150,105,.25));border-color:#34d399}
+.kal-grid button.idul{background:linear-gradient(145deg,rgba(236,72,153,.4),rgba(190,24,93,.25));border-color:#f472b6}
+.kal-grid button.hariini{box-shadow:inset 0 0 0 2px #38bdf8}
+.kal-grid button.pilih{outline:2px solid #fff;outline-offset:2px}
+.kal-ket{display:flex;gap:12px;flex-wrap:wrap;color:var(--mut);font-size:12px;margin-top:12px;align-items:center}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.dot.ram{background:var(--gold)}.dot.gan{background:#34d399}.dot.idul{background:#f472b6}.dot.hari{background:#38bdf8}
+.kal-detail{margin-top:12px;background:rgba(0,0,0,.25);border-radius:14px;padding:12px 14px;min-height:56px;font-size:13px;line-height:1.6}
+.kal-detail b{color:var(--gold)}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
 @media(max-width:640px){.hitung{grid-template-columns:repeat(2,1fr)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -63,6 +89,18 @@ a.kartu .go{margin-top:6px;font-size:13px;font-weight:600;color:#c4b5fd}
    <div><b id="hM">--</b><span>menit</span></div>
    <div><b id="hD">--</b><span>detik</span></div>
   </div>
+ </section>
+
+ <section class="kaca" id="kal" aria-label="Kalender">
+  <div class="kal-head">
+   <button id="kPrev" aria-label="Bulan sebelumnya">‹</button>
+   <div><b id="kBulan"></b><small id="kHijri"></small></div>
+   <div style="display:flex;gap:6px"><button class="hari" id="kHariIni" type="button">Hari ini</button><button id="kNext" aria-label="Bulan berikutnya">›</button></div>
+  </div>
+  <div class="kal-hari"><span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span></div>
+  <div class="kal-grid" id="kGrid"></div>
+  <div class="kal-ket"><span><i class="dot ram"></i>Ramadhan</span><span><i class="dot gan"></i>Malam ganjil</span><span><i class="dot idul"></i>Idul Fitri</span><span><i class="dot hari"></i>Hari ini</span></div>
+  <div class="kal-detail" id="kDetail">Ketuk tanggal untuk melihat keterangan. Tanggal Hijriah mengikuti kalender Ummul Qura dan bisa berselisih sehari dengan penetapan resmi.</div>
  </section>
 
  <div class="grid">
@@ -148,5 +186,65 @@ hitung();setInterval(hitung,1000);
 let PROMPT=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();PROMPT=e;$('pasang').style.display='block'});
 $('pasang').addEventListener('click',()=>{if(!PROMPT)return;PROMPT.prompt();PROMPT.userChoice.finally(()=>{PROMPT=null;$('pasang').style.display='none'})});
+
+/* ===== KALENDER ===== */
+const TZ='Asia/Jakarta';
+const HB=['Muharram','Safar','Rabiulawal','Rabiulakhir','Jumadilawal','Jumadilakhir','Rajab','Syaban','Ramadhan','Syawal','Zulkaidah','Zulhijah'];
+const fmtH=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric',timeZone:TZ});
+const fmtM=new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'long',year:'numeric',timeZone:TZ});
+const fmtMasa=new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric',timeZone:TZ});
+function hijri(d){
+ const p=Object.fromEntries(fmtH.formatToParts(d).map(x=>[x.type,x.value]));
+ return {d:+p.day,m:+p.month,y:+p.year};
+}
+const ada=!!(fmtH.formatToParts);
+const wib=(()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return {y:+p.year,m:+p.month-1,d:+p.day}})();
+let KY=wib.y,KM=wib.m,KPILIH=null;
+function kunci(y,m,d){return y+'-'+m+'-'+d}
+function render(){
+ const first=new Date(Date.UTC(KY,KM,1,12));
+ const dow=first.getUTCDay();
+ const jumlah=new Date(Date.UTC(KY,KM+1,0)).getUTCDate();
+ $('kBulan').textContent=fmtMasa.format(new Date(Date.UTC(KY,KM,15,12)));
+ const hTengah=hijri(new Date(Date.UTC(KY,KM,15,12)));
+ $('kHijri').textContent=ada?HB[hTengah.m-1]+' '+hTengah.y+' H':'';
+ const grid=$('kGrid');grid.replaceChildren();
+ for(let i=0;i<dow;i++){const b=document.createElement('button');b.className='kosong';b.disabled=true;grid.append(b)}
+ for(let d=1;d<=jumlah;d++){
+  const date=new Date(Date.UTC(KY,KM,d,12));
+  const h=ada?hijri(date):{d:0,m:0,y:0};
+  const b=document.createElement('button');
+  const kelas=[];
+  if(wib.y===KY&&wib.m===KM&&wib.d===d) kelas.push('hariini');
+  if(h.m===9){kelas.push('ram')}
+  if(h.m===9&&[21,23,25,27,29].includes(h.d)) kelas.push('gan');
+  if(h.m===10&&h.d<=2) kelas.push('idul');
+  if(KPILIH===kunci(KY,KM,d)) kelas.push('pilih');
+  b.className=kelas.join(' ');
+  b.setAttribute('aria-label',fmtM.format(date));
+  const n=document.createElement('b');n.textContent=d;
+  const s=document.createElement('small');s.textContent=ada?h.d+' '+HB[h.m-1].slice(0,3):'';
+  b.append(n,s);
+  b.onclick=()=>{KPILIH=kunci(KY,KM,d);render();detail(date,h)};
+  grid.append(b);
+ }
+}
+function detail(date,h){
+ const box=$('kDetail');box.replaceChildren();
+ const a=document.createElement('div');a.innerHTML='<b>'+fmtM.format(date)+'</b>';
+ const c=document.createElement('div');
+ let info=ada?h.d+' '+HB[h.m-1]+' '+h.y+' H':'';
+ const extra=[];
+ if(h.m===9) extra.push('Hari ke-'+h.d+' Ramadhan');
+ if(h.m===9&&[21,23,25,27,29].includes(h.d)) extra.push('Malam ganjil: perbanyak doa dan ibadah, berpotensi lailatul qadar');
+ if(h.m===10&&h.d===1) extra.push('Hari raya Idul Fitri (perkiraan)');
+ if(h.m===10&&h.d===2) extra.push('Hari kedua Idul Fitri (perkiraan)');
+ c.textContent=info+(extra.length?' · '+extra.join(' · '):'');
+ box.append(a,c);
+}
+$('kPrev').onclick=()=>{KM--;if(KM<0){KM=11;KY--}render()};
+$('kNext').onclick=()=>{KM++;if(KM>11){KM=0;KY++}render()};
+$('kHariIni').onclick=()=>{KY=wib.y;KM=wib.m;KPILIH=kunci(wib.y,wib.m,wib.d);render();detail(new Date(Date.UTC(wib.y,wib.m,wib.d,12)),hijri(new Date(Date.UTC(wib.y,wib.m,wib.d,12))))};
+render();
 </script>
 </body></html>
