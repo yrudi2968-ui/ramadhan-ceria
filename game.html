@@ -1,0 +1,238 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portal Game · Sekolah</title>
+<meta name="theme-color" content="#1e1b4b">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120f2a;--card:rgba(255,255,255,.1);--line:rgba(255,255,255,.2);--txt:#f5f6fb;--mut:#c9cde0;--acc:#a78bfa;--ok:#34d399;--bad:#f472b6;--gold:#fcd34d}
+*{box-sizing:border-box;margin:0}
+body{font:14px/1.5 Poppins,system-ui,sans-serif;color:var(--txt);min-height:100vh;background:radial-gradient(circle at 15% 10%,#7c3aed55,transparent 50%),radial-gradient(circle at 90% 90%,#0ea5e955,transparent 50%),var(--bg);padding:18px}
+[hidden]{display:none!important}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;padding:11px 16px;background:linear-gradient(145deg,#8b7cf6,#6366f1);color:#fff;font-weight:600;transition:transform .15s}
+button:hover{transform:translateY(-2px)}button:active{transform:scale(.97)}
+button:disabled{opacity:.5;cursor:default;transform:none}
+button.g{background:rgba(255,255,255,.08);border:1px solid var(--line)}
+input,select{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;padding:10px 13px;outline:none}
+.wrap{max-width:900px;margin:auto;display:grid;gap:16px}
+.head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.head img{width:60px;height:60px;border-radius:16px;background:#fff}
+.head h1{font-size:22px;font-weight:700}.head p{color:var(--mut);font-size:13px}
+.kaca{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 10px 34px #0006;animation:naik .45s ease both}
+@keyframes naik{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.kartu{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;cursor:pointer;color:var(--txt);text-align:left;display:grid;gap:6px;transition:transform .25s,border-color .25s}
+.kartu:hover{transform:translateY(-4px);border-color:var(--acc)}
+.kartu .ic{font-size:30px}.kartu h2{font-size:16px;font-weight:600}.kartu p{color:var(--mut);font-size:12px}
+.bar{height:10px;background:rgba(255,255,255,.12);border-radius:8px;overflow:hidden}
+.bar span{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--acc),var(--gold));transition:width .15s linear}
+.soal{font-size:19px;font-weight:600;line-height:1.5;margin:14px 0}
+.pilihan{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pilihan button{background:rgba(0,0,0,.25);border:1px solid var(--line);text-align:left;padding:14px;font-weight:500}
+.pilihan button.benar{background:rgba(52,211,153,.3);border-color:var(--ok)}
+.pilihan button.salah{background:rgba(244,114,182,.25);border-color:var(--bad)}
+.ar{font-family:'Traditional Arabic','Amiri',serif;font-size:30px;direction:rtl;text-align:center;line-height:1.9;margin:10px 0;color:#fff8e1}
+.info{color:var(--mut);font-size:13px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.skor-besar{font-size:58px;font-weight:700;color:var(--gold);text-align:center}
+.tabel{width:100%;border-collapse:collapse}.tabel td,.tabel th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}
+.tabel th{color:var(--mut);font-weight:500;font-size:12px}
+#pesan{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:12px 18px;border-radius:14px;max-width:90vw;z-index:9}
+@media(max-width:640px){.pilihan{grid-template-columns:1fr}.ar{font-size:24px}}
+</style></head><body>
+<div class="wrap">
+ <div class="head">
+  <img id="logo" data-logo src="logo-sekolah.png" alt="Logo sekolah">
+  <div><h1>Portal Game <span data-nama>Sekolah</span></h1><p>Belajar sambil bermain. Kumpulkan skor terbaikmu!</p></div>
+  <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+   <button class="g" id="btnMenu" hidden onclick="menu()">← Menu</button>
+   <a href="index.html" style="text-decoration:none"><button class="g">Beranda</button></a>
+  </div>
+ </div>
+
+ <!-- MENU -->
+ <section id="vMenu" class="menu">
+  <button class="kartu" onclick="mulaiKuis()"><span class="ic">⚡</span><h2>Kuis Kilat</h2><p>10 soal dari bank soal. Jawab cepat, bonus poin untuk waktu yang tersisa.</p></button>
+  <button class="kartu" onclick="mulaiTebak()"><span class="ic">📖</span><h2>Tebak Surah</h2><p>Baca potongan ayat, lalu tebak nama surahnya. 5 ronde.</p></button>
+  <button class="kartu" onclick="papanSkor()"><span class="ic">🏆</span><h2>Papan Skor</h2><p>Lihat siswa dengan skor tertinggi di setiap game.</p></button>
+ </section>
+
+ <!-- KUIS -->
+ <section id="vKuis" class="kaca" hidden>
+  <div class="info"><span id="kNo"></span><span id="kSkor"></span></div>
+  <div class="bar" style="margin-top:10px"><span id="kBar"></span></div>
+  <div class="soal" id="kSoal"></div>
+  <div class="pilihan" id="kPil"></div>
+  <p id="kUmpan" style="margin-top:12px;min-height:22px;color:var(--mut)"></p>
+  <div id="kSelesai" hidden style="text-align:center;display:grid;gap:12px">
+   <div class="skor-besar" id="kTotal">0</div>
+   <p id="kPesanAkhir" style="color:var(--mut)"></p>
+   <select id="kKelas" aria-label="Kelas"><option value="">Pilih kelas</option></select>
+   <input id="kNama" placeholder="Nama kamu">
+   <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+    <button onclick="simpanSkor('kuis',kTotalNilai,this)">Simpan skor</button>
+    <button class="g" onclick="mulaiKuis()">Main lagi</button>
+   </div>
+  </div>
+ </section>
+
+ <!-- TEBAK SURAH -->
+ <section id="vTebak" class="kaca" hidden>
+  <div class="info"><span id="tRonde"></span><span id="tSkor"></span></div>
+  <div class="ar" id="tAyat">Memuat ayat…</div>
+  <p class="info" style="justify-content:center;margin:6px 0 12px">Ayat ini dari surah apa?</p>
+  <div class="pilihan" id="tPil"></div>
+  <p id="tUmpan" style="margin-top:12px;min-height:22px;color:var(--mut)"></p>
+  <div id="tSelesai" hidden style="text-align:center;display:grid;gap:12px">
+   <div class="skor-besar" id="tTotal">0</div>
+   <input id="tNama" placeholder="Nama kamu">
+   <select id="tKelas" aria-label="Kelas"><option value="">Pilih kelas</option></select>
+   <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+    <button onclick="simpanSkor('tebaksurah',tTotalNilai,this)">Simpan skor</button>
+    <button class="g" onclick="mulaiTebak()">Main lagi</button>
+   </div>
+  </div>
+ </section>
+
+ <!-- PAPAN SKOR -->
+ <section id="vSkor" class="kaca" hidden>
+  <div class="info"><h2 style="font-size:16px">Papan skor tertinggi</h2>
+   <select id="pilihGame" onchange="muatSkor()" style="width:auto"><option value="kuis">Kuis Kilat</option><option value="tebaksurah">Tebak Surah</option></select></div>
+  <div style="overflow-x:auto;margin-top:12px"><table class="tabel" id="tabelSkor"></table></div>
+ </section>
+</div>
+<div id="pesan" role="status" hidden></div>
+
+<script>
+const LINK='https://script.google.com/macros/s/AKfycbwT2MIl7tTadwz5C_SjuzucJJN5OfTPSkAWTMYgG6HSO_LHkNvqalpPds9Xb8tH0v2o/exec';
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function pesan(t){const p=$('pesan');p.textContent=t;p.hidden=false;clearTimeout(window._t);window._t=setTimeout(()=>p.hidden=true,3000)}
+function panggil(fn,args){
+ if(LINK.indexOf('PASTE_')===0) return Promise.reject(new Error('Link Apps Script belum diisi di game.html.'));
+ return fetch(LINK+'?fn='+encodeURIComponent(fn)+'&args='+encodeURIComponent(JSON.stringify(args||[]))).then(r=>r.json())
+  .then(d=>{if(d.error)throw new Error(d.error);return d.result});
+}
+function tampil(id){['vMenu','vKuis','vTebak','vSkor'].forEach(v=>$(v).hidden=v!==id);$('btnMenu').hidden=id==='vMenu';window.scrollTo(0,0)}
+function menu(){tampil('vMenu');clearInterval(TMR)}
+function isiKelas(sel){panggil('daftarKelas',[]).then(k=>{sel.replaceChildren(new Option('Pilih kelas',''),...k.map(x=>new Option(x,x)))}).catch(()=>{})}
+function el(t,p={},k=[]){const e=Object.assign(document.createElement(t),p);e.append(...k);return e}
+
+/* ===== KUIS KILAT ===== */
+let Q=[],qi=0,kTotalNilai=0,TMR=null,sisa=15;
+async function mulaiKuis(){
+ tampil('vKuis');
+ $('kSelesai').hidden=true;$('kPil').hidden=false;$('kUmpan').textContent='';
+ try{
+  Q=await panggil('gameSoal',[]);
+  if(!Q.length){$('kSoal').textContent='Belum ada soal pilihan ganda di bank soal.';$('kPil').replaceChildren();return}
+  qi=0;kTotalNilai=0;isiKelas($('kKelas'));tanya();
+ }catch(e){$('kSoal').textContent='Soal gagal dimuat. '+e.message}
+}
+function tanya(){
+ if(qi>=Q.length){selesaiKuis();return}
+ const s=Q[qi];
+ $('kNo').textContent='Soal '+(qi+1)+' / '+Q.length;
+ $('kSkor').textContent='Skor: '+kTotalNilai;
+ $('kSoal').textContent=s.pertanyaan;
+ $('kUmpan').textContent='';
+ $('kPil').replaceChildren(...['A','B','C','D'].map(k=>{const b=el('button',{textContent:k+'. '+s.pilihan[k]});b.onclick=()=>jawab(k);return b}));
+ sisa=15;hitungBar();
+ clearInterval(TMR);TMR=setInterval(()=>{sisa=Math.max(0,sisa-0.1);hitungBar();if(sisa<=0){clearInterval(TMR);jawab(null)}},100);
+}
+function hitungBar(){$('kBar').style.width=(sisa/15*100)+'%'}
+async function jawab(p){
+ clearInterval(TMR);
+ const btns=[...$('kPil').children];btns.forEach(b=>b.disabled=true);
+ const s=Q[qi];
+ let r={benar:false,kunci:''};
+ try{r=await panggil('gameJawab',[s.id,p||'-'])}catch(e){}
+ if(r.benar){kTotalNilai+=10+Math.round(sisa);}
+ btns.forEach(b=>{const k=b.textContent.charAt(0);if(k===r.kunci)b.classList.add('benar');else if(k===p)b.classList.add('salah')});
+ $('kUmpan').textContent=p?(r.benar?'Benar! 🎉':'Belum tepat. Jawabannya '+r.kunci+'.'):'Waktu habis. Jawabannya '+r.kunci+'.';
+ $('kSkor').textContent='Skor: '+kTotalNilai;
+ qi++;await sleep(1400);tanya();
+}
+function selesaiKuis(){
+ $('kSoal').textContent='Selesai!';$('kPil').hidden=true;$('kBar').style.width='0%';
+ $('kTotal').textContent=kTotalNilai;
+ $('kPesanAkhir').textContent=kTotalNilai>=80?'Luar biasa! Pertahankan semangatmu.':kTotalNilai>=40?'Bagus, terus berlatih ya.':'Ayo coba lagi, pasti bisa lebih baik.';
+ $('kSelesai').hidden=false;
+}
+
+/* ===== TEBAK SURAH ===== */
+let SURAH=[],tRonde=0,tSkorNilai=0,tTotalNilai=0,tJawab=false;
+fetch('https://api.alquran.cloud/v1/surah').then(r=>r.json()).then(j=>{SURAH=j.data}).catch(()=>{});
+async function mulaiTebak(){
+ tampil('vTebak');$('tSelesai').hidden=true;
+ tRonde=0;tSkorNilai=0;isiKelas($('tKelas'));
+ await ronde();
+}
+async function ronde(){
+ if(tRonde>=5){selesaiTebak();return}
+ tJawab=false;
+ $('tRonde').textContent='Ronde '+(tRonde+1)+' / 5';$('tSkor').textContent='Skor: '+tSkorNilai;
+ $('tUmpan').textContent='';$('tPil').hidden=false;
+ $('tAyat').textContent='Memuat ayat…';$('tPil').replaceChildren();
+ try{
+  if(!SURAH.length){const j=await fetch('https://api.alquran.cloud/v1/surah').then(r=>r.json());SURAH=j.data}
+  const k=1+Math.floor(Math.random()*6236);
+  const a=await fetch('https://api.alquran.cloud/v1/ayah/'+k+'/quran-uthmani').then(r=>r.json());
+  const benar=a.data.surah;
+  const pengecoh=[];
+  while(pengecoh.length<3){const s=SURAH[Math.floor(Math.random()*SURAH.length)];
+   if(s.number!==benar.number&&!pengecoh.includes(s))pengecoh.push(s)}
+  const pilihan=[...pengecoh,SURAH.find(s=>s.number===benar.number)].sort(()=>Math.random()-.5);
+  $('tAyat').textContent=a.data.text;
+  $('tPil').replaceChildren(...pilihan.map(s=>{const b=el('button',{textContent:s.englishName+' ('+s.name+')'});
+   b.onclick=()=>tebakJawab(b,s.number===benar.number,benar.englishName,pilihan);return b}));
+ }catch(e){$('tAyat').textContent='Ayat gagal dimuat. Periksa koneksi internet.'}
+}
+async function tebakJawab(btn,benar,namaBenar,pilihan){
+ if(tJawab)return;tJawab=true;
+ [...$('tPil').children].forEach(b=>b.disabled=true);
+ if(benar){btn.classList.add('benar');tSkorNilai+=20;$('tUmpan').textContent='Benar! 🎉';}
+ else{btn.classList.add('salah');$('tUmpan').textContent='Belum tepat. Jawabannya surah '+namaBenar+'.';
+  [...$('tPil').children].forEach(b=>{if(b.textContent.indexOf(namaBenar)===0)b.classList.add('benar')})}
+ $('tSkor').textContent='Skor: '+tSkorNilai;
+ tRonde++;await sleep(1800);ronde();
+}
+function selesaiTebak(){
+ tTotalNilai=tSkorNilai;
+ $('tAyat').textContent='Selesai!';$('tPil').hidden=true;
+ $('tTotal').textContent=tTotalNilai;$('tSelesai').hidden=false;
+}
+
+/* ===== SIMPAN SKOR ===== */
+async function simpanSkor(game,skor,b){
+ const nama=(game==='kuis'?$('kNama'):$('tNama')).value.trim();
+ const kelas=(game==='kuis'?$('kKelas'):$('tKelas')).value;
+ if(!nama){pesan('Isi nama dulu.');return}
+ if(!kelas){pesan('Pilih kelas dulu.');return}
+ b.disabled=true;
+ try{await panggil('gameSimpanSkor',[nama,kelas,game,skor]);pesan('Skor tersimpan ✨');}
+ catch(e){pesan(e.message)}
+ finally{b.disabled=false}
+}
+
+/* ===== PAPAN SKOR ===== */
+function papanSkor(){tampil('vSkor');muatSkor()}
+function muatSkor(){
+ const g=$('pilihGame').value;
+ $('tabelSkor').replaceChildren(el('tr',{},['No','Nama','Kelas','Skor'].map(t=>el('th',{textContent:t}))));
+ panggil('gameSkorTertinggi',[g]).then(list=>{
+  $('tabelSkor').replaceChildren(el('tr',{},['No','Nama','Kelas','Skor'].map(t=>el('th',{textContent:t}))),
+   ...(list.length?list:[{nama:'Belum ada skor',kelas:'',skor:''}]).map((s,i)=>el('tr',{},[
+    el('td',{textContent:list.length?i+1:''}),el('td',{textContent:s.nama}),el('td',{textContent:s.kelas}),el('td',{textContent:s.skor})])));
+ }).catch(e=>pesan(e.message));
+}
+
+/* Nama sekolah dari pengaturan */
+(function(){
+ if(LINK.indexOf('PASTE_')===0) return;
+ fetch(LINK+'?fn=ambilPengaturan&args=%5B%5D').then(r=>r.json()).then(d=>{if(d.error)return;const p=d.result;
+  if(p.nama_sekolah) document.querySelectorAll('[data-nama]').forEach(e=>e.textContent=p.nama_sekolah);
+  if(p.logo) document.querySelectorAll('[data-logo]').forEach(e=>e.src=p.logo);
+ }).catch(()=>{});
+})();
+</script>
+</body></html>
