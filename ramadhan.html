@@ -460,7 +460,7 @@ function appShow(){$('vLogin').hidden=true;$('vApp').hidden=false}
 
 google.script.run.withSuccessHandler(k=>{K=k;$('kelas').append(...k.map(x=>new Option(x,x)))})
  .withFailureHandler(()=>pesan('Daftar kelas gagal dimuat. Muat ulang halaman.')).daftarKelas();
-google.script.run.withSuccessHandler(u=>['poster','posterLogin'].forEach(i=>{$(i).src=u;$(i).hidden=false})).poster();
+['poster','posterLogin'].forEach(i=>{$(i).src='poster-sekolah.png?v=3';$(i).hidden=false});
 
 /* ===== SISWA ===== */
 function masuk(b){panggil(b,'login',{nis:$('nis').value.trim(),kelas:$('kelas').value},r=>{
