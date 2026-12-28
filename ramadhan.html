@@ -767,5 +767,77 @@ function BRAND_(){
 (function(){let s=null;try{s=localStorage.getItem('rc_warna_app')}catch(e){}
  const w=WARNA_APP.find(x=>x.n===s)||WARNA_APP[0];
  document.documentElement.style.setProperty('--acc',w.a);document.documentElement.style.setProperty('--acc2',w.b);})();
+<script>
+(function () {
+  const NS = 'http://www.w3.org/2000/svg';
+  const tags = [...document.querySelectorAll('g.tag')];
+  if (!tags.length) return;
+  const induk = tags[0].parentNode;
+  const warna = ['#2563eb','#16a34a','#db2777','#7c3aed','#ea580c','#0891b2','#dc2626','#4f46e5'];
+
+  function buat(nama, attr, ke) {
+    const el = document.createElementNS(NS, nama);
+    for (const k in attr) el.setAttribute(k, attr[k]);
+    ke.appendChild(el);
+    return el;
+  }
+  const garis = (d, c, w, ke) => buat('path', {d, stroke: c, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none'}, ke);
+
+  const orang = tags.map((tag, i) => {
+    const [x, y] = tag.getAttribute('transform').match(/-?[\d.]+/g).map(Number);
+    const nama = tag.querySelectorAll('text')[1].textContent.split('·')[0].trim();
+    const baju = warna[i % warna.length];
+
+    const g = buat('g', {}, induk);
+    induk.insertBefore(g, tags[0]);       // label jabatan tetap di depan
+    const badan = buat('g', {}, g);
+
+    const kursi = garis('M-22 -62 V-25 H12 M-16 -25 V0 M8 -25 V0', '#94a3b8', 6, badan);
+    const kakiDuduk = garis('M0 -28 H24 V0 M-6 -26 H16 V0', '#1e293b', 9, badan);
+    const kaki1 = garis('M0 -45 V0', '#1e293b', 9, badan);
+    const kaki2 = garis('M0 -45 V0', '#334155', 9, badan);
+
+    const atas = buat('g', {}, badan);
+    if (nama.startsWith('Ms')) buat('path', {d: 'M-20 -70 Q-22 -122 0 -122 Q22 -122 20 -70 Z', fill: baju}, atas);
+    buat('rect', {x: -14, y: -85, width: 28, height: 44, rx: 11, fill: baju}, atas);
+    buat('circle', {cx: 0, cy: -101, r: 15, fill: '#f1c27d'}, atas);
+    if (nama.startsWith('Ms')) garis('M-16 -98 Q-18 -120 0 -119 Q18 -120 16 -103', baju, 8, atas);
+    else garis('M-13 -108 Q0 -124 14 -108', '#1e293b', 8, atas);
+    buat('circle', {cx: 7, cy: -101, r: 2, fill: '#1e293b'}, atas);
+    const tangan = garis('M0 -76 L4 -48', '#f1c27d', 7, atas);
+
+    const label = buat('text', {y: 20, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: '#fff', stroke: '#0f172a', 'stroke-width': 3, 'paint-order': 'stroke'}, g);
+    label.textContent = nama;
+
+    return {g, badan, atas, kursi, kakiDuduk, kaki1, kaki2, tangan, x, y: y + 215, geser: i * 2.3};
+  });
+
+  function gerak(ms) {
+    orang.forEach(o => {
+      // siklus 18 detik: duduk 7, jalan 4, berhenti 3, kembali 4
+      const t = (ms / 1000 + o.geser) % 18;
+      let dx = 0, arah = 1, jalan = false, duduk = false;
+      if (t < 7) duduk = true;
+      else if (t < 11) { jalan = true; dx = (t - 7) / 4 * 120; }
+      else if (t < 14) dx = 120;
+      else { jalan = true; arah = -1; dx = (18 - t) / 4 * 120; }
+
+      o.g.setAttribute('transform', `translate(${o.x + dx},${o.y})`);
+      o.badan.setAttribute('transform', `scale(${arah},1)`);
+      o.atas.setAttribute('transform', duduk ? 'translate(0,17)' : '');
+      o.kursi.style.display = o.kakiDuduk.style.display = duduk ? '' : 'none';
+      o.kaki1.style.display = o.kaki2.style.display = duduk ? 'none' : '';
+
+      const ayun = jalan ? Math.sin(ms / 120) * 28 : 0;
+      o.kaki1.setAttribute('transform', `rotate(${ayun},0,-45)`);
+      o.kaki2.setAttribute('transform', `rotate(${-ayun},0,-45)`);
+      o.tangan.setAttribute('d', duduk
+        ? `M0 -76 L12 -58 L30 ${-58 + Math.sin(ms / 90) * 3}`
+        : `M0 -76 L${ayun / 2} -48`);
+    });
+    requestAnimationFrame(gerak);
+  }
+  requestAnimationFrame(gerak);
+})();
 </script>
 </body></html>
