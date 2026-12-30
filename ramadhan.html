@@ -230,12 +230,17 @@ tbody tr:hover{background:rgba(255,255,255,.08)!important}
 </style></head><body>
 <!-- ===== Video pembuka ===== -->
 <div id="splash" style="position:fixed;inset:0;z-index:99999;background:#fff">
-  <video id="intro" src="intro-sekolah.mp4" autoplay muted playsinline preload="auto" style="width:100%;height:100%;object-fit:contain"></video>
+  <video id="intro" src="animasi_logo_cahaya_qolbu.mp4" muted playsinline preload="none" style="width:100%;height:100%;object-fit:contain"></video>
 </div>
 <script>
 (function(){
   var s=document.getElementById('splash'), v=document.getElementById('intro');
   function tutup(){ v.pause(); s.style.display='none'; }
+  /* Intro hanya sekali: kalau sudah pernah diputar, lewati */
+  try{
+    if(sessionStorage.getItem('introSudah')){ tutup(); return; }
+    sessionStorage.setItem('introSudah','1');
+  }catch(e){}
   v.onended=tutup;
   v.onerror=tutup;
   s.onclick=tutup;
@@ -344,7 +349,7 @@ tbody tr:hover{background:rgba(255,255,255,.08)!important}
   <button class="sw" style="background:#60A5FA" aria-label="Warna biru" data-c="96,165,250" data-r="#0b1220" onclick="warna(this)"></button>
   <button class="sw" style="background:#34D399" aria-label="Warna hijau" data-c="52,211,153" data-r="#0b1812" onclick="warna(this)"></button>
  </div>
- <img id="posterLogin" class="poster" alt="poster-ramadhan-ceria.png" hidden style="max-width:460px;margin:0 auto 24px;position:relative;z-index:1;display:block">
+ <img id="posterLogin" class="poster" alt="Poster Ramadhan Ceria" hidden style="max-width:460px;margin:0 auto 24px;position:relative;z-index:1;display:block">
 </div>
 
 <div id="vApp" class="app" hidden>
